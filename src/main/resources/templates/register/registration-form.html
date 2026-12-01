@@ -64,7 +64,7 @@
 
                         <!-- Password -->
                         <div style="margin-bottom: 25px" class="input-group">
-                            <input type="text" th:field="*{password}" placeholder="Password (*)" class="form-control" />
+                            <input type="password" th:field="*{password}" placeholder="Password (*)" class="form-control" />
                         </div>
 
                         <div th:if="${#fields.hasErrors('password')}"

@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -87,11 +86,20 @@ public class GameControllerTests {
         IgdbGame igdbGame = new IgdbGame(0, "Hitman", "Hitman is a stealth game...",
                 1457654400L, 4.5, 113355, 8, "website.com", 1, new ArrayList<>(List.of(1)));
 
-        // Attempt to save the game. A successful save gives us a redirect to /viewgamedetails/{id}
-        // SO we check for the status.is3xxRedirection HTTP status
+        // Attempt to save the game. A successful save gives us a redirect to /games/viewgamedetails/{id}
+        // So we check for the status.is3xxRedirection HTTP status
         MvcResult result = mockMvc.perform(post("/games/savegame").with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(igdbGame)))
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("id", "2")
+                        .param("name", "Hitman")
+                        .param("summary", "Hitman is a stealth game...")
+                        .param("firstReleaseDate", "1457654400")
+                        .param("totalRating", "4.5")
+                        .param("cover", "113355")
+                        .param("gameStatus", "8")
+                        .param("url", "website.com")
+                        .param("gameType", "1")
+                        .param("platformIds", "1"))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -102,7 +110,8 @@ public class GameControllerTests {
         // Check the game name matches
         assertEquals("Hitman", saved.getName());
         // Check that url we end up on is correct '/viewgamedetails/{id}'
-        assertEquals("/viewgamedetails/" + saved.getId(), result.getResponse().getRedirectedUrl());
+        // Can be removed if we are using .andExpect
+        assertEquals("/games/viewgamedetails/" + saved.getId(), result.getResponse().getRedirectedUrl());
     }
 
     @Test

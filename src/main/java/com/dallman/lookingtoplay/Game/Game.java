@@ -170,10 +170,6 @@ public class Game {
         this.releaseStatus = releaseStatus;
     }
 
-    public void setGameType(Integer gameType) {
-        this.gameType = gameType;
-    }
-
     public List<Lobby> getLobbies() {
         return lobbies;
     }

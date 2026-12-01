@@ -146,7 +146,7 @@ public class GameTests {
 
     }
 
-    @Test
+
     static IgdbGame getDuplicateGame() {
         IgdbGame igdbGame = new IgdbGame(1, "New game", "A Summary",
                 1457654400L, 4.5, 123456, 2, "website.com", 1, new ArrayList<>(List.of(1)));
@@ -154,7 +154,7 @@ public class GameTests {
         return igdbGame;
     }
 
-    @Test
+
     static IgdbGame getUniqueGame() {
         IgdbGame igdbGame = new IgdbGame(2, "Another new game", "A Summary for another new game",
                 1457654400L, 2.5, 654321, 3, "website.com", 1, new ArrayList<>(List.of(1)));

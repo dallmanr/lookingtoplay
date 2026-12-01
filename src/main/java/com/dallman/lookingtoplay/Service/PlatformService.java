@@ -18,7 +18,7 @@ public class PlatformService {
     private final PlatformRepository platformRepository;
     private final IgdbPlatformsClient igdbPlatformsClient;
 
-    public PlatformService(PlatformRepository platformRepository,  IgdbPlatformsClient igdbPlatformsClient) {
+    public PlatformService(PlatformRepository platformRepository, IgdbPlatformsClient igdbPlatformsClient) {
         this.platformRepository = platformRepository;
         this.igdbPlatformsClient = igdbPlatformsClient;
     }
