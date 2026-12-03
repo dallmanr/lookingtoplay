@@ -25,8 +25,9 @@ public class UserService  {
     }
 
     public User findByUsername(String username) {
-        return userRepository.findByUsername(username);
+        return userRepository.findByUsernameIgnoreCase(username);
     }
+
 
     public User save(WebUser theWebUser) {
         User user = new User();

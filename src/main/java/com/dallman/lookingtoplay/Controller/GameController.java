@@ -99,7 +99,7 @@ public class GameController {
     @PostMapping("/savegame")
     public String saveNewGame(@ModelAttribute IgdbGame igdbGame, @RequestParam(name="platformIds", required=false) List<Integer> platformIds, Model model) {
         Game game = gameService.save(igdbGame,  platformIds);
-        return "redirect:/viewgamedetails/" + game.getId();
+        return "redirect:/games/viewgamedetails/" + game.getId();
     }
 
 }

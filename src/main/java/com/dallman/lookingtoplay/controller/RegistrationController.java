@@ -64,7 +64,7 @@ public class RegistrationController {
         }
 
         // check the database if user already exists
-        User existing = userRepository.findByUsernameIgnoreCase(userName);
+        User existing = userService.findByUsername(userName);
         if (existing != null) {
             theModel.addAttribute("webUser", new WebUser());
             theModel.addAttribute("registrationError", "User name already exists.");
