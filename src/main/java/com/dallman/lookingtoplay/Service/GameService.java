@@ -3,6 +3,7 @@ package com.dallman.lookingtoplay.service;
 import com.dallman.lookingtoplay.dto.IgdbGame;
 import com.dallman.lookingtoplay.exception.GameAlreadyExistsException;
 import com.dallman.lookingtoplay.game.Game;
+import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.repository.GameRepository;
 import com.dallman.lookingtoplay.repository.PlatformRepository;
 import org.springframework.stereotype.Service;
@@ -26,8 +27,12 @@ public class GameService {
         this.platformService = platformService;
     }
 
-    public Game findById(Integer id) {
+    public Game findByGameId(Integer id) {
         return gameRepository.findById(id).orElse(null);
+    }
+
+    public Game findByIgdbId(Integer id) {
+        return gameRepository.findByIgdbId(id).orElse(null);
     }
 
     public Optional<Game> findByPlatformId(int platformId) {
@@ -46,6 +51,9 @@ public class GameService {
 
     @Transactional
     public Game save(Game game) {
+        if (gameRepository.findByIgdbId(game.getIgdbId()).isPresent()) {
+            throw new GameAlreadyExistsException(String.format("Game with id %d already exists", game.getIgdbId()));
+        }
         return gameRepository.save(game);
     }
 
@@ -60,7 +68,7 @@ public class GameService {
     }
 
     @Transactional
-    public Game save(IgdbGame igdbGame, List<Integer> platformIds) {
+    public Game save(IgdbGame igdbGame) {
         if (gameRepository.findByIgdbId(igdbGame.id()).isPresent()) {
             throw new GameAlreadyExistsException(String.format("Game with id %d already exists", igdbGame.id()));
         }
@@ -75,7 +83,7 @@ public class GameService {
         game.setReleaseStatus(igdbGame.gameStatus());
         game.setGameType(igdbGame.gameType());
         game.setUrl(igdbGame.url());
-        game.setPlatforms(platformService.findOrCreateByIgdbIds(platformIds));
+        game.setPlatforms(platformService.findOrCreateByIgdbIds(game.getPlatforms().stream().map(Platform::getIgdbPlatformId).toList()));
 
         return gameRepository.save(game);
     }

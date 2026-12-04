@@ -220,12 +220,25 @@ public class Game {
     @Override
     public String toString() {
         return "Game{" +
-                "name='" + name + '\'' +
+                "id=" + id +
+                ", igdbId=" + igdbId +
+                ", name='" + name + '\'' +
+                ", coverId=" + coverId +
                 ", summary='" + summary + '\'' +
                 ", firstReleaseDate=" + firstReleaseDate +
                 ", rating=" + rating +
                 ", url='" + url + '\'' +
                 ", releaseStatus=" + releaseStatus +
+                ", gameType=" + gameType +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return this.getIgdbId().equals(((Game) obj).getIgdbId());
+    }
+
+    public String getGae() {
+        return null;
     }
 }

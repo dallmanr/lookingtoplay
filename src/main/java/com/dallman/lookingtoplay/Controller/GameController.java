@@ -83,22 +83,22 @@ public class GameController {
     // For viewing details of already existing games in our database
     @GetMapping("/viewgamedetails")
     public String viewGameDetails(@RequestParam("id")int id, Model model)  {
-        Game game = gameService.findById(id);
+        Game game = gameService.findByGameId(id);
         if (game != null) {
             model.addAttribute("game", game);
             Long epochSeconds  = game.getFirstReleaseDate();
             String firstReleaseDate = epochSeconds == null ? "?" : epochSeconds.toString();
             model.addAttribute("firstReleaseDate", firstReleaseDate);
+            return "/games/viewgamedetails";
+        } else {
+            return "error";
         }
-        return "/games/viewgamedetails";
-
     }
 
-    // This is for saving the Igdb Game to our database. We map the fields the necessary fields and create the relevant platforms,
-    // so long as they do not already exist!
+    // This is for saving the Igdb Game to our database. We map the IGDBGame fields the necessary Game fields
     @PostMapping("/savegame")
-    public String saveNewGame(@ModelAttribute IgdbGame igdbGame, @RequestParam(name="platformIds", required=false) List<Integer> platformIds, Model model) {
-        Game game = gameService.save(igdbGame,  platformIds);
+    public String saveNewGame(@ModelAttribute IgdbGame igdbGame) {
+        Game game = gameService.save(igdbGame);
         return "redirect:/games/viewgamedetails/" + game.getId();
     }
 

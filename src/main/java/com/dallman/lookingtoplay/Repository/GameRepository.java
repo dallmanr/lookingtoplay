@@ -19,4 +19,6 @@ public interface GameRepository extends JpaRepository<Game, Integer> {
     Optional<Game> findByIgdbId(Integer id);
 
     Optional<List<Game>> findByNameContainingIgnoreCase(String name);
+
+    Optional<Game> findById(Integer id);
 }

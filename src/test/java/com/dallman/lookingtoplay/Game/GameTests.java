@@ -87,14 +87,14 @@ public class GameTests {
 
         IgdbGame duplicateGame = getDuplicateGame();
         // Trying to add a game with the same ID should throw an exception
-        assertThrows(GameAlreadyExistsException.class, () -> gameService.save(duplicateGame, duplicateGame.platforms()), "Shouldn't be able to add a game with the same Igdb ID");
+        assertThrows(GameAlreadyExistsException.class, () -> gameService.save(duplicateGame), "Shouldn't be able to add a game with the same Igdb ID");
 
         // We should only have one game in our db, from the @BeforeEach, so check nothing was actually persisted
         assertEquals(1, gameRepository.count());
 
         // Check that we can still insert a unique game
         IgdbGame uniqueGame = getUniqueGame();
-        assertNotNull(gameService.save(uniqueGame, uniqueGame.platforms()), "Game should not be null");
+        assertNotNull(gameService.save(uniqueGame), "Game should not be null");
         assertEquals(2, gameRepository.count());
     }
 
@@ -103,7 +103,7 @@ public class GameTests {
     @Transactional
     public void addPlatformsToGame()  {
         // Obtain our game from the @BeforeEach
-        Game game = gameService.findById(1);
+        Game game = gameService.findByGameId(1);
 
         // Create a list of new platforms that do not currently exist in the database
         // findOrCreateByPlatformIgdbId will return the newly created platforms so add these to our saved list
