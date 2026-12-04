@@ -29,12 +29,12 @@ public class LobbyService {
         return lobbyRepository.findByLobbyNameIgnoreCase(lobbyName);
     }
 
-    public Optional<List<Lobby>> findByGameNameIgnoreCaseOpenOnly(String gameName) {
-        return lobbyRepository.findByGameNameIgnoreCaseAndLobbyStatusOPEN(gameName, LobbyStatus.OPEN);
-    }
-
     public Optional<Lobby> findByOwnerUserNameIgnoreCaseOpenOnly(String ownerName) {
         return lobbyRepository.findByOwnerNameIgnoreCaseAndLobbyStatusOPEN(ownerName, LobbyStatus.OPEN);
+    }
+
+    public Optional<List<Lobby>> findAllOpenLobbies() {
+        return lobbyRepository.findByLobbyStatusOpen();
     }
 
 }
