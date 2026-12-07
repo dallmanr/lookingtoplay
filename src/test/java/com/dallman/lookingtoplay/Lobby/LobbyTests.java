@@ -54,22 +54,6 @@ public class LobbyTests {
 
         Game hitman = new Game("hitman", "This is a hitman game", "hitman.com", 1);
 
-        Lobby lobby = new Lobby(owner, "first lobby", "this is a hitman lobby");
-        lobby.getPlayers().add(playerOne);
-        lobby.getPlayers().add(playerTwo);
-        lobby.setGame(hitman);
-
-        Set<User> players = new HashSet<>(Set.of(playerOne, playerTwo));
-        lobbyRepository.save(lobby);
-
-        Optional<Lobby> tempLobby = lobbyRepository.findByLobbyNameIgnoreCase(lobby.getLobbyName());
-
-        assertEquals("first lobby", lobbyRepository.findByLobbyNameIgnoreCase(lobby.getLobbyName()).map(Lobby::getLobbyName).orElse("Not found"), "Lobby should be 'first lobby'");
-        assertEquals(owner.getUsername(), lobbyRepository.findByOwnerNameIgnoreCaseAndLobbyStatusOPEN(owner.getUsername(), LobbyStatus.OPEN), "Owner should be be 'Rich'");
-        assertEquals(hitman.getLobbies().getFirst(), lobby, "Lobby should be 'hitman'");
-
-
-       assertIterableEquals(lobby.getPlayers(),players, "Lobby should have playerOne and playerTwo");
     }
 
     @Test

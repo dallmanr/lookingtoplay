@@ -20,7 +20,5 @@ public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
     Optional<List<Lobby>> findByGameNameIgnoreCaseAndLobbyStatusOPEN(String gameName, LobbyStatus lobbyStatus);
 
-    Optional<Lobby> findByOwnerNameIgnoreCaseAndLobbyStatusOPEN(String ownerName, LobbyStatus lobbyStatus);
-
-    Optional<List<Lobby>> findByLobbyStatusOpen();
+    Optional<List<Lobby>> findByLobbyStatus(LobbyStatus lobbyStatus);
 }

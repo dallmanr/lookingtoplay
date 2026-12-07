@@ -36,13 +36,6 @@ public class User {
     @Column(name="email_address")
     private String emailAddress;
 
-    @OneToMany(mappedBy = "userOwner", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    // Use Lazy because over time, a user may have a lot of historical lobbies!
-    private List<Lobby> ownedLobbies;
-
-    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "players")
-    private List<Lobby> joinedLobbies;
-
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Collection<Authority> authorities;
 
@@ -110,22 +103,6 @@ public class User {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-    }
-
-    public List<Lobby> getOwnedLobbies() {
-        return ownedLobbies;
-    }
-
-    public void setOwnedLobbies(List<Lobby> ownedLobbies) {
-        this.ownedLobbies = ownedLobbies;
-    }
-
-    public List<Lobby> getJoinedLobbies() {
-        return joinedLobbies;
-    }
-
-    public void setJoinedLobbies(List<Lobby> joinedLobbies) {
-        this.joinedLobbies = joinedLobbies;
     }
 
     public void setAuthorities(Collection<Authority> authorities) {

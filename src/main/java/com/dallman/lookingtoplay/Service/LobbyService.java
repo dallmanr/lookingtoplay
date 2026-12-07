@@ -3,6 +3,7 @@ package com.dallman.lookingtoplay.service;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.repository.LobbyRepository;
+import com.dallman.lookingtoplay.user.User;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,12 +30,12 @@ public class LobbyService {
         return lobbyRepository.findByLobbyNameIgnoreCase(lobbyName);
     }
 
-    public Optional<Lobby> findByOwnerUserNameIgnoreCaseOpenOnly(String ownerName) {
-        return lobbyRepository.findByOwnerNameIgnoreCaseAndLobbyStatusOPEN(ownerName, LobbyStatus.OPEN);
+    public Optional<List<Lobby>> findOpenLobbies() {
+        return lobbyRepository.findByLobbyStatus(LobbyStatus.OPEN);
     }
 
-    public Optional<List<Lobby>> findAllOpenLobbies() {
-        return lobbyRepository.findByLobbyStatusOpen();
+    public Lobby saveLobby(Lobby lobby) {
+        return lobbyRepository.save(lobby);
     }
 
 }
