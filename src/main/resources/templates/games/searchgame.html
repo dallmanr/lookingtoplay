@@ -79,7 +79,7 @@
 <main class="container py-4">
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4" th:switch="${#lists.size(games)}">
         <div th:case="'0'" class="center-text-container">Game not found
-            <form class="d-flex" th:action="@{/addnewgame}" method="get">
+            <form class="d-flex" th:action="@{/games/addnewgame}" method="get">
                 <input type="hidden" name="name" th:value="${param.name}">
                 <button type="submit" class="btn btn-primary ms-2">Add Game
                 </button>
@@ -113,7 +113,7 @@
             </div>
         </div>
     </div>
-    <form class="d-flex" th:action="@{/addnewgame}" method="get">
+    <form class="d-flex" th:action="@{/games/addnewgame}" method="get">
         <input type="hidden" name="name" th:value="${param.name}">
         <button type="submit" class="btn btn-primary ms-2">Add Game
         </button>
