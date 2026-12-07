@@ -30,7 +30,7 @@ public class Lobby {
     * Use LAZY load because we don't want to retrieve all historical lobbies
     * Do not cascade DELETE because deleting a lobby should not delete the game
     * */
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST,  CascadeType.MERGE, CascadeType.REFRESH})
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="game_id")
     private Game game;
 
@@ -98,6 +98,9 @@ public class Lobby {
     }
 
     public List<Participation> getParticipations() {
+        if (this.participations == null) {
+            this.participations = new ArrayList<>();
+        }
         return participations;
     }
 
@@ -112,7 +115,10 @@ public class Lobby {
         } else {
             throw new IllegalArgumentException("You are already a part of this lobby");
         }
+    }
 
+    public Participation findParticipationById(int id) {
+        return this.participations.stream().filter(p -> p.getId() == id).findFirst().orElse(null);
     }
 
     public String getName() {

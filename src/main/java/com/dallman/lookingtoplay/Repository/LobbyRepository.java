@@ -14,11 +14,13 @@ import java.util.Optional;
 * */
 public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
-    Optional<Lobby> findByLobbyNameIgnoreCase(String lobbyName);
+    Lobby findByLobbyNameIgnoreCase(String lobbyName);
 
-    Optional<Lobby> findByLobbyNameIgnoreCaseAndLobbyStatusOPEN(String lobbyName, LobbyStatus lobbyStatus);
+    Optional<Lobby> findByLobbyNameIgnoreCaseAndLobbyStatus(String lobbyName, LobbyStatus lobbyStatus);
 
-    Optional<List<Lobby>> findByGameNameIgnoreCaseAndLobbyStatusOPEN(String gameName, LobbyStatus lobbyStatus);
+    List<Lobby> findByGameNameIgnoreCaseAndLobbyStatus(String gameName, LobbyStatus lobbyStatus);
 
-    Optional<List<Lobby>> findByLobbyStatus(LobbyStatus lobbyStatus);
+    List<Lobby>findByLobbyStatus(LobbyStatus lobbyStatus);
+
+    Lobby findByParticipationsId(Integer participationId);
 }

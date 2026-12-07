@@ -24,7 +24,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@TestPropertySource("/.env.test.properties")
+@TestPropertySource(locations = "/.env.test.properties")
 public class GameTests {
 
     @Autowired

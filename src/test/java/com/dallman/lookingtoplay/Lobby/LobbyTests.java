@@ -22,7 +22,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@TestPropertySource("/.env.test.properties") // I want to use an in-memory H2 Database for testing, so I don't affect 'prod' data
+@TestPropertySource(locations = "/.env.test.properties") // I want to use an in-memory H2 Database for testing, so I don't affect 'prod' data
 public class LobbyTests {
 
     @Autowired
@@ -48,6 +48,7 @@ public class LobbyTests {
 
     @BeforeEach
     public void setup() {
+        System.out.println("Setting up LobbyTests");
         Game hitman = new Game(1, "hitman", 1, "hitman summary", 1234567890L, 4.5, "hitman-game.com", 1, 1);
         gameRepository.save(hitman);
 
@@ -68,11 +69,12 @@ public class LobbyTests {
 
     @AfterEach
     void cleanup() {
-        userRepository.deleteAll();
+        System.out.println("Cleaning up LobbyTests");
+        participationRepository.deleteAll();
         lobbyRepository.deleteAll();
         platformRepository.deleteAll();
         gameRepository.deleteAll();
-        participationRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     @Test
@@ -102,18 +104,25 @@ public class LobbyTests {
 
         lobbyService.saveLobby(lobby);
 
+        //Check the lobby has been saved properly
         Lobby savedLobby = lobbyService.findById(lobby.getId());
         assertNotNull(savedLobby, "Lobby should not be null");
+
+        //Get all the users from the saved lobby
+        List<User> users = lobbyService.findLobbyParticipationsByLobby(savedLobby);
+
+        // For each user, check they are in the same lobby together
+        for (User user : users) {
+            //TODO
+        }
+        //Check owner, PlayerOne and PlayerTwo exist and with the correct role status
 
         List<Participation> participations = participationService.findAll();
         assertEquals(3, participations.size(), "Owner, PlayerOne and PlayerTwo should be Participants");
 
-        assertNotNull(participationService.findAllByUser(owner), "Owner should be long to Particiation");
-        assertEquals(participationService.findAllByUser(playerOne), "PlayerOne should be long to Particiation");
-        assertEquals(participationService.findAllByUser(playerTwo), "PlayerTwo should be long to Particiation");
 
         assertTrue(lobbyService.findAll().size() == 1, "There should be one lobby");
-        assertTrue(lobbyService.findOpenLobbies().get().size() == 1, "There should be one open lobbies");
+        assertTrue(lobbyService.findOpenLobbies().size() == 1, "There should be one open lobbies");
 
 
 

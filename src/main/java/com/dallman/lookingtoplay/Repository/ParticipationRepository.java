@@ -1,6 +1,7 @@
 package com.dallman.lookingtoplay.repository;
 
 import com.dallman.lookingtoplay.lobby.Lobby;
+import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.user.User;
 
@@ -12,4 +13,8 @@ public interface ParticipationRepository extends JpaRepository<Participation, In
     List<Participation> findByLobby(Lobby lobby);
 
     List<Participation> findByUser(User user);
+
+    List<Participation> findAllByLobbyAndUser(Lobby lobby, User user);
+
+    List<Participation> findAllByLobbyAndUserAndLobbyLobbyStatus(Lobby lobby, User user, LobbyStatus lobbyStatus);
 }

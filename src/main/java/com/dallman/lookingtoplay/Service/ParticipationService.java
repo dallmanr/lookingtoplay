@@ -1,7 +1,9 @@
 package com.dallman.lookingtoplay.service;
 
 import com.dallman.lookingtoplay.lobby.Lobby;
+import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
+import com.dallman.lookingtoplay.repository.LobbyRepository;
 import com.dallman.lookingtoplay.repository.ParticipationRepository;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.EntityNotFoundException;
@@ -16,6 +18,7 @@ public class ParticipationService {
 
     private final ParticipationRepository participationRepository;
 
+
     public ParticipationService(ParticipationRepository participationRepository) {
         this.participationRepository = participationRepository;
     }
@@ -26,12 +29,7 @@ public class ParticipationService {
     }
     
     public Optional<Participation> findById(Integer id) {
-        Optional<Participation> participation = participationRepository.findById(id);
-        if (participation == null) {
-            throw new EntityNotFoundException("Participation with id " + id + " not found");
-        } else {
-            return participation;
-        }
+        return Optional.of(participationRepository.findById(id).orElseThrow());
     }
 
     public List<Participation> findAll() {
@@ -39,19 +37,19 @@ public class ParticipationService {
     }
 
     public List<Participation> findByLobby(Lobby lobby) {
-        List<Participation> participation = participationRepository.findByLobby(lobby);
-        if (participation == null) {
-            throw new EntityNotFoundException("Participation with lobby " + lobby.getName() + " not found");
-        } else {
-            return participation;
-        }
+        List<Participation> participations = participationRepository.findByLobby(lobby);
+        return participations;
     }
 
     public List<Participation>findAllByUser(User user) {
-        if(participationRepository.findByUser(user) != null){
             return participationRepository.findByUser(user);
-        } else {
-            return null;
-        }
+    }
+
+    public List<Participation> findAllByLobbyAndUser(Lobby lobby, User user) {
+        return participationRepository.findAllByLobbyAndUser(lobby, user);
+    }
+
+    public List<Participation> findAllByUserAndLobbyAndLobbyStatusOpen(Lobby lobby, User user) {
+       return participationRepository.findAllByLobbyAndUserAndLobbyLobbyStatus(lobby, user, LobbyStatus.OPEN);
     }
 }

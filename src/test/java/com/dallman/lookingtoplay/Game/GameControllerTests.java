@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource("/.env.test.properties")
+@TestPropertySource(locations = "/.env.test.properties")
 // I want to use an in-memory H2 Database for testing, so I don't affect 'prod' data
 public class GameControllerTests {
 

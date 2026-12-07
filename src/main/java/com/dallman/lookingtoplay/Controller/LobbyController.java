@@ -24,8 +24,8 @@ public class LobbyController {
 
     @GetMapping("/lobbies")
     public String viewOpenLobbies() {
-        Optional<List<Lobby>> lobbies = lobbyService.findOpenLobbies();
-        if (lobbies.isPresent()) {
+        List<Lobby> lobbies = lobbyService.findOpenLobbies();
+        if (lobbies != null) {
             return "/viewlobbies";
         } else {
             return "error";

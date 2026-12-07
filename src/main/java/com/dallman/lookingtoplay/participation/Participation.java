@@ -15,15 +15,16 @@ public class Participation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @NotNull
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @NotNull
     private Lobby lobby;
 
     @Enumerated(EnumType.STRING)
+    @NotNull
     private ParticipationRole participationRole;
 
     private boolean active = true;
