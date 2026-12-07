@@ -39,19 +39,14 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Collection<Authority> authorities;
 
-    public User(String username, String password, boolean enabled, String emailAddress) {
+    public User(String username, String firstnName, String lastName, String emailAddress,String password, boolean enabled) {
         this.username = username;
-        this.password = password;
-        this.enabled = enabled;
+        this.firstName = firstnName;
+        this.lastName = lastName;
         this.emailAddress = emailAddress;
-        this.authorities = new HashSet<Authority>();
-    }
-
-    public User(String username, String password, boolean enabled, Collection<Authority> authorities) {
-        this.username = username;
         this.password = password;
         this.enabled = enabled;
-        this.authorities = authorities;
+        this.authorities = new HashSet<>();
     }
 
     public User() {

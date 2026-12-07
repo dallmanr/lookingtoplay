@@ -19,8 +19,7 @@ public class Authority {
     @Column(name="authority")
     private String authority;
 
-    public Authority(int id, User user, String authority) {
-        this.id = id;
+    public Authority(User user, String authority) {
         this.user = user;
         this.authority = authority;
     }

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -103,9 +104,8 @@ public class GameControllerTests {
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
-        // Now we check if the game has been successfully saved or throw an exception if its missing
-        Game saved = gameRepository.findByIgdbId(igdbGame.id())
-                .orElseThrow(() -> new AssertionError("Game was not saved"));
+        Game saved = gameRepository.findByIgdbId(igdbGame.id());
+        assertNotNull(saved, "Game should have been saved");
 
         // Check the game name matches
         assertEquals("Hitman", saved.getName());

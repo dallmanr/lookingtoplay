@@ -61,7 +61,7 @@ public class GameService {
 
     @Transactional
     public Game save(IgdbGame igdbGame, List<Integer> platformIds) {
-        if (gameRepository.findByIgdbId(igdbGame.id()).isPresent()) {
+        if (gameRepository.findByIgdbId(igdbGame.id()) != null) {
             throw new GameAlreadyExistsException(String.format("Game with id %d already exists", igdbGame.id()));
         }
 

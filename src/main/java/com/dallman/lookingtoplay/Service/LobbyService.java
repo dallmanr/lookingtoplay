@@ -34,6 +34,10 @@ public class LobbyService {
         return lobbyRepository.findByLobbyStatus(LobbyStatus.OPEN);
     }
 
+    public List<Lobby> findAll() {
+        return lobbyRepository.findAll();
+    }
+
     public Lobby saveLobby(Lobby lobby) {
         return lobbyRepository.save(lobby);
     }

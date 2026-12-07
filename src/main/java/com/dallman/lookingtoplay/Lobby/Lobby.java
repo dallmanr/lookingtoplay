@@ -96,4 +96,30 @@ public class Lobby {
     public void setLobbyName(String name) {
         this.name = name;
     }
+
+    public List<Participation> getParticipations() {
+        return participations;
+    }
+
+    public void setParticipations(List<Participation> participations) {
+        this.participations = participations;
+    }
+
+    public void addParticipation(Participation participation) {
+        if (!this.participations.contains(participation)) {
+            this.participations.add(participation);
+            participation.setLobby(this);
+        } else {
+            throw new IllegalArgumentException("You are already a part of this lobby");
+        }
+
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

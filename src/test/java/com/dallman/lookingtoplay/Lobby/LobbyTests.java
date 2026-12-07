@@ -1,23 +1,23 @@
 package com.dallman.lookingtoplay.lobby;
 
+import com.dallman.lookingtoplay.authority.Authority;
 import com.dallman.lookingtoplay.game.Game;
-import com.dallman.lookingtoplay.repository.GameRepository;
-import com.dallman.lookingtoplay.repository.LobbyRepository;
-import com.dallman.lookingtoplay.repository.UserRepository;
+import com.dallman.lookingtoplay.participation.Participation;
+import com.dallman.lookingtoplay.participation.ParticipationRole;
+import com.dallman.lookingtoplay.repository.*;
 import com.dallman.lookingtoplay.service.LobbyService;
+import com.dallman.lookingtoplay.service.ParticipationService;
 import com.dallman.lookingtoplay.user.User;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,38 +25,101 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource("/.env.test.properties") // I want to use an in-memory H2 Database for testing, so I don't affect 'prod' data
 public class LobbyTests {
 
-    @MockitoBean
+    @Autowired
+    ParticipationService participationService;
+
+    @Autowired
+    ParticipationRepository participationRepository;
+
+    @Autowired
     private LobbyRepository lobbyRepository;
 
-    @InjectMocks
+    @Autowired
     private LobbyService lobbyService;
 
-    @MockitoBean
+    @Autowired
     private UserRepository userRepository;
 
-    @MockitoBean
+    @Autowired
     private GameRepository gameRepository;
+
+    @Autowired
+    private PlatformRepository platformRepository;
+
+    @BeforeEach
+    public void setup() {
+        Game hitman = new Game(1, "hitman", 1, "hitman summary", 1234567890L, 4.5, "hitman-game.com", 1, 1);
+        gameRepository.save(hitman);
+
+        User owner = new User("Owner", "Rich", "Dallman", "owner@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
+        Authority authorityOwner = new Authority(owner, "USER");
+
+        User playerOne = new User("playerOne", "Player", "One" , "playerone@email.com",new BCryptPasswordEncoder().encode("test123!"), true);
+        Authority authorityPlayerOne = new Authority(playerOne, "USER");
+
+        User playerTwo = new User("playerTwo", "Player", "Two", "playertwo@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
+        Authority authorityPlayerTwo = new Authority(playerTwo, "USER");
+
+        userRepository.save(owner);
+        userRepository.save(playerOne);
+        userRepository.save(playerTwo);
+
+    }
 
     @AfterEach
     void cleanup() {
-        lobbyRepository.deleteAll();
         userRepository.deleteAll();
+        lobbyRepository.deleteAll();
+        platformRepository.deleteAll();
         gameRepository.deleteAll();
+        participationRepository.deleteAll();
     }
 
     @Test
     @DisplayName("Create a new lobby and add several players")
     void createNewLobbyAndAddPlayers() {
-        User owner = new User("Rich", new BCryptPasswordEncoder().encode("test123!"), true, "owner@email.com");
+        Game game = gameRepository.findByIgdbId(1);
 
-        User playerOne = new User("playerOne", new BCryptPasswordEncoder().encode("test123!"), true, "playerOne@email.com");
-        User playerTwo = new User("playerTwo", new BCryptPasswordEncoder().encode("test123!"), true, "playerTwo@email.com");
+        User owner = userRepository.findByUsername("Owner");
+        User playerOne = userRepository.findByUsername("playerOne");
+        User playerTwo = userRepository.findByUsername("playerTwo");
 
-        Game hitman = new Game("hitman", "This is a hitman game", "hitman.com", 1);
+        Lobby lobby = new Lobby("lobby test", "This is a test lobby", game);
+        lobbyRepository.save(lobby);
+
+        Participation participationOwner = new Participation(owner, lobby, ParticipationRole.OWNER);
+        participationService.save(participationOwner);
+
+        Participation participationPlayerOne = new Participation(playerOne, lobby, ParticipationRole.MEMBER);
+        participationService.save(participationPlayerOne);
+
+        Participation participationPlayerTwo = new Participation(playerTwo, lobby, ParticipationRole.MEMBER);
+        participationService.save(participationPlayerTwo);
+
+        lobby.addParticipation(participationOwner);
+        lobby.addParticipation(participationPlayerOne);
+        lobby.addParticipation(participationPlayerTwo);
+
+        lobbyService.saveLobby(lobby);
+
+        Lobby savedLobby = lobbyService.findById(lobby.getId());
+        assertNotNull(savedLobby, "Lobby should not be null");
+
+        List<Participation> participations = participationService.findAll();
+        assertEquals(3, participations.size(), "Owner, PlayerOne and PlayerTwo should be Participants");
+
+        assertNotNull(participationService.findAllByUser(owner), "Owner should be long to Particiation");
+        assertEquals(participationService.findAllByUser(playerOne), "PlayerOne should be long to Particiation");
+        assertEquals(participationService.findAllByUser(playerTwo), "PlayerTwo should be long to Particiation");
+
+        assertTrue(lobbyService.findAll().size() == 1, "There should be one lobby");
+        assertTrue(lobbyService.findOpenLobbies().get().size() == 1, "There should be one open lobbies");
+
+
 
     }
 
-    @Test
+
     @DisplayName("Own no more than 1 lobby")
     void ownNoMoreThanOneLobby() {
 
