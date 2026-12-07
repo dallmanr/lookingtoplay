@@ -2,6 +2,7 @@ package com.dallman.lookingtoplay.controller;
 
 import com.dallman.lookingtoplay.dto.IgdbGame;
 import com.dallman.lookingtoplay.dto.IgdbPlatform;
+import com.dallman.lookingtoplay.exception.GameNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.service.GameService;
 import com.dallman.lookingtoplay.service.IgdbGamesClient;
@@ -82,16 +83,18 @@ public class GameController {
 
     // For viewing details of already existing games in our database
     @GetMapping("/viewgamedetails")
-    public String viewGameDetails(@RequestParam("id")int id, Model model)  {
+    public String viewGameDetails(@RequestParam("id")int id, Model model) {
         Game game = gameService.findById(id);
         if (game != null) {
             model.addAttribute("game", game);
-            Long epochSeconds  = game.getFirstReleaseDate();
+            Long epochSeconds = game.getFirstReleaseDate();
             String firstReleaseDate = epochSeconds == null ? "?" : epochSeconds.toString();
             model.addAttribute("firstReleaseDate", firstReleaseDate);
+            return "/games/viewgamedetails";
+        } else {
+            model.addAttribute("error", new GameNotFoundException("Game not found"));
+            return "error";
         }
-        return "/games/viewgamedetails";
-
     }
 
     // This is for saving the Igdb Game to our database. We map the fields the necessary fields and create the relevant platforms,
@@ -99,7 +102,11 @@ public class GameController {
     @PostMapping("/savegame")
     public String saveNewGame(@ModelAttribute IgdbGame igdbGame, @RequestParam(name="platformIds", required=false) List<Integer> platformIds, Model model) {
         Game game = gameService.save(igdbGame,  platformIds);
-        return "redirect:/games/viewgamedetails/" + game.getId();
+        model.addAttribute("game", game);
+        Long epochSeconds  = game.getFirstReleaseDate();
+        String firstReleaseDate = epochSeconds == null ? "?" : epochSeconds.toString();
+        model.addAttribute("firstReleaseDate", firstReleaseDate);
+        return "redirect:/games/viewgamedetails?id=" + game.getId();
     }
 
 }

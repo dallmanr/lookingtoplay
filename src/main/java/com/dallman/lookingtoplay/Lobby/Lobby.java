@@ -104,11 +104,10 @@ public class Lobby {
         return participations;
     }
 
-    public void setParticipations(List<Participation> participations) {
-        this.participations = participations;
-    }
-
     public void addParticipation(Participation participation) {
+        if (this.participations == null) {
+            this.participations = new ArrayList<>();
+        }
         if (!this.participations.contains(participation)) {
             this.participations.add(participation);
             participation.setLobby(this);

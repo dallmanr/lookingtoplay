@@ -7,6 +7,8 @@ import com.dallman.lookingtoplay.user.User;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ParticipationRepository extends JpaRepository<Participation, Integer> {
 
@@ -17,4 +19,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, In
     List<Participation> findAllByLobbyAndUser(Lobby lobby, User user);
 
     List<Participation> findAllByLobbyAndUserAndLobbyLobbyStatus(Lobby lobby, User user, LobbyStatus lobbyStatus);
+
+    @Query("select distinct p.user from Participation p where p.lobby.id = :lobbyId and p.active")
+    List<User> findUsersByLobbyId(@Param("lobbyId") int lobbyId);
 }

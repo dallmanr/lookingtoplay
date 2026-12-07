@@ -29,7 +29,7 @@ public class ParticipationService {
     }
     
     public Optional<Participation> findById(Integer id) {
-        return Optional.of(participationRepository.findById(id).orElseThrow());
+        return participationRepository.findById(id);
     }
 
     public List<Participation> findAll() {
@@ -51,5 +51,9 @@ public class ParticipationService {
 
     public List<Participation> findAllByUserAndLobbyAndLobbyStatusOpen(Lobby lobby, User user) {
        return participationRepository.findAllByLobbyAndUserAndLobbyLobbyStatus(lobby, user, LobbyStatus.OPEN);
+    }
+
+    public List<User> findUsersByLobbyId(Integer lobbyId) {
+        return participationRepository.findUsersByLobbyId(lobbyId);
     }
 }

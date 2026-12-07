@@ -18,12 +18,10 @@ public class LobbyService {
 
     private final ParticipationService participationService;
 
-    private final UserService userService;
 
-    public LobbyService(LobbyRepository lobbyRepository, ParticipationService participationService, UserService userService) {
+    public LobbyService(LobbyRepository lobbyRepository, ParticipationService participationService) {
         this.lobbyRepository = lobbyRepository;
         this.participationService = participationService;
-        this.userService = userService;
     }
 
     public Lobby findById(int id) {
@@ -63,18 +61,7 @@ public class LobbyService {
     //TODO
     // Move to UserService?
     // RENAME?
-    public List<User> findLobbyParticipationsByLobby(Lobby lobby) {
-        Lobby temp = findById(lobby.getId());
-        if (temp != null) {
-            List<Participation> participations = participationService.findByLobby(temp);
-            List<User> users = new ArrayList<>();
-            for (Participation participation : participations) {
-                User user = userService.findById(participation.getUser().getId());
-                users.add(user);
-            }
-            return users;
-        } else {
-            return null;
-        }
+    public List<User> findUsersByLobbyId(Integer lobbyId) {
+            return participationService.findUsersByLobbyId(lobbyId);
     }
 }

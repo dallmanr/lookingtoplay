@@ -109,7 +109,7 @@ public class LobbyTests {
         assertNotNull(savedLobby, "Lobby should not be null");
 
         //Get all the users from the saved lobby
-        List<User> users = lobbyService.findLobbyParticipationsByLobby(savedLobby);
+        List<User> users = participationService.findUsersByLobbyId(savedLobby.getId());
 
         // For each user, check they are in the same lobby together
         for (User user : users) {

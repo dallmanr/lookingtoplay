@@ -35,7 +35,7 @@
 
     <!-- Clear search button-->
     <div class="clear-search-button">
-        <form class="d-flex" th:action="@{/}" method="get">
+        <form class="d-flex" th:action="@{/games/}" method="get">
             <button type="submit" class="btn btn-primary ms-2">
                 <i class="bi bi-x"></i>
             </button>
@@ -103,7 +103,7 @@
                             Game summary
                         </p>
                     </div>
-                    <form th:action="@{/viewgamedetails}" method="GET">
+                    <form th:action="@{/games/viewgamedetails}" method="GET">
                         <div class="card-footer bg-transparent">
                             <input name="id" th:value="${game.id}" type="hidden">
                             <button class="btn btn-outline-primary btn-sm">View</button>
