@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Null;
 import java.time.Instant;
 
 @Entity
+@Table(name="participations")
 public class Participation {
 
     @Id
@@ -86,5 +87,15 @@ public class Participation {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return "Participation{" +
+                "id=" + id +
+                ", participationRole=" + participationRole +
+                ", active=" + active +
+                ", joinedAt=" + joinedAt +
+                '}';
     }
 }

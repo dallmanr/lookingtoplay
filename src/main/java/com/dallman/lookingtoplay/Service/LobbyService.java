@@ -14,6 +14,11 @@ import java.util.Optional;
 @Service
 public class LobbyService {
 
+    /*
+        TODO
+        -
+     */
+
     private final LobbyRepository lobbyRepository;
 
     private final ParticipationService participationService;

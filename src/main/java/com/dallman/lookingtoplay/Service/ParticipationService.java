@@ -15,6 +15,10 @@ import java.util.Optional;
 
 @Service
 public class ParticipationService {
+    /*
+        TODO
+        -  Retrieve the participant from the lobby, providing the lobby id, participation id and user id
+     */
 
     private final ParticipationRepository participationRepository;
 
@@ -55,5 +59,10 @@ public class ParticipationService {
 
     public List<User> findUsersByLobbyId(Integer lobbyId) {
         return participationRepository.findUsersByLobbyId(lobbyId);
+    }
+
+    public Optional<Participation> getUserParticipationByIdLobbyIdAndUserId(Integer participationId, Integer userId, Integer lobbyId) {
+
+       return participationRepository. getUserParticipationByIdLobbyIdAndUserId(participationId, userId, lobbyId);
     }
 }
