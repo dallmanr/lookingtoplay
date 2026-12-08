@@ -1,5 +1,7 @@
 package com.dallman.lookingtoplay.service;
 
+import com.dallman.lookingtoplay.exception.DuplicateLobbyException;
+import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
@@ -53,6 +55,10 @@ public class LobbyService {
         return lobbyRepository.save(lobby);
     }
 
+    public List<Lobby> findOpenLobbiesByUserId(User user, LobbyStatus lobbyStatus) {
+        return lobbyRepository.findByLobbyStatusAndUserId(user.getId(), lobbyStatus);
+    }
+
     public Lobby findByParticipationId(Integer participationId) {
         Optional<Participation> participation = participationService.findById(participationId);
         if (participation.isPresent()) {
@@ -61,6 +67,15 @@ public class LobbyService {
         } else {
             return null;
         }
+    }
+
+    public Lobby createNewLobby(User user, Game game) {
+        if (!lobbyRepository.findByLobbyStatusAndUserId(user.getId(), LobbyStatus.OPEN).isEmpty()) {
+            throw new DuplicateLobbyException("You are already in an OPEN lobby and cannot join or create another");
+        } else {
+            return new Lobby(game);
+        }
+
     }
 
     //TODO

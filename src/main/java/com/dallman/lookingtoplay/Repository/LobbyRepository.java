@@ -27,4 +27,6 @@ public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
     Lobby findByParticipationsId(Integer participationId);
 
+    @Query("select p.lobby from Participation p where p.lobby.lobbyStatus = :lobbyStatus and p.active and p.user.id = :userId")
+    List<Lobby> findByLobbyStatusAndUserId(@Param("userId")int userId, @Param("lobbyStatus")LobbyStatus lobbyStatus);
 }

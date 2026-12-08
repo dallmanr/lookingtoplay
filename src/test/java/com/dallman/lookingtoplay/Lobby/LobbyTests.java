@@ -1,6 +1,8 @@
 package com.dallman.lookingtoplay.lobby;
 
 import com.dallman.lookingtoplay.authority.Authority;
+import com.dallman.lookingtoplay.controller.LobbyController;
+import com.dallman.lookingtoplay.exception.DuplicateLobbyException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
@@ -21,11 +23,9 @@ import org.springframework.test.context.TestPropertySource;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @TestPropertySource(locations = "/.env.test.properties") // I want to use an in-memory H2 Database for testing, so I don't affect 'prod' data
@@ -42,6 +42,9 @@ public class LobbyTests {
 
     @Autowired
     private LobbyService lobbyService;
+
+    @Autowired
+    private LobbyController lobbyController;
 
     @Autowired
     private UserRepository userRepository;
@@ -100,7 +103,8 @@ public class LobbyTests {
 
         List<User> expectedUsers = Arrays.asList(owner, playerOne, playerTwo);
 
-        Lobby lobby = new Lobby("lobby test", "This is a test lobby", game);
+        Lobby lobby = lobbyService.createNewLobby(owner, game);
+        lobby.setLobbyName("My first lobby");
         lobbyRepository.save(lobby);
 
         Participation participationOwner = new Participation(owner, lobby, ParticipationRole.OWNER);
@@ -122,36 +126,96 @@ public class LobbyTests {
         Lobby savedLobby = lobbyService.findById(lobby.getId());
         assertNotNull(savedLobby, "Lobby should not be null");
 
-        // Check that each user has the correct role with in the participation
-        List<User> users = participationService.findUsersByLobbyId(savedLobby.getId());
-        Map<String, ParticipationRole> expectedParticipationRoles = Map.of(
-                "Owner", ParticipationRole.OWNER,
-                "playerOne", ParticipationRole.MEMBER,
-                "playerTwo", ParticipationRole.MEMBER
-        );
-
         //Check for correct Participation roles
         //Owner
         assertEquals(participationService.getUserParticipationByIdLobbyIdAndUserId(participationOwner.getId(),owner.getId(),savedLobby.getId()).get().getParticipationRole().name(),"OWNER");
-
         //PlayerOne
         assertEquals(participationService.getUserParticipationByIdLobbyIdAndUserId(participationPlayerOne.getId(),playerOne.getId(),savedLobby.getId()).get().getParticipationRole().name(),"MEMBER");
         //PlayerTwo
         assertEquals(participationService.getUserParticipationByIdLobbyIdAndUserId(participationPlayerTwo.getId(),playerTwo.getId(),savedLobby.getId()).get().getParticipationRole().name(),"MEMBER");
 
-        List<Participation> participations = participationService.findByLobby(savedLobby);
-        assertEquals(expectedParticipationRoles.size(), participations.size(), "Each expected user should have one participation in the lobby");
-
-    }
-
-
-    @DisplayName("Own no more than 1 lobby")
-    void ownNoMoreThanOneLobby() {
 
     }
 
     @Test
-    @DisplayName("Get a Users Participation by particiation id, user id and lobby id ")
+    @DisplayName("Own no more than 1 active lobby at any given time")
+    void ownNoMoreThanOneLobby() {
+        User owner = userRepository.findByUsername("Owner");
+        Game game = createNewGame();
+        gameRepository.save(game);
+        Lobby lobbyOne = lobbyService.createNewLobby(owner, game);
+        lobbyOne.setLobbyName("My first lobby");
+        Participation pOne = new Participation(owner, lobbyOne, ParticipationRole.OWNER);
+        lobbyOne.addParticipation(pOne);
+        lobbyService.saveLobby(lobbyOne);
+
+        assertThrows(DuplicateLobbyException.class, () ->lobbyService.createNewLobby(owner, game), "Should throw DuplicateLobbyException");
+
+        List<Lobby> lobbies = lobbyService.findAll();
+        System.out.println("Lobbies: " + lobbies);
+        assertEquals(lobbyService.findAll().size() == 1, "Shouldn't be able to save a new lobby as already in one");
+    }
+
+    /*
+        TODO
+        Can't join a lobby already part of
+     */
+
+    /*
+        TODO
+        Can't join a second lobby as a different role
+     */
+
+    @Test
+    @DisplayName("findUsersByLobbyId")
+    void findUsersByLobbyId() {
+        Game game = gameService.findById(1);
+
+        Lobby lobby = new Lobby("lobby test", "This is a test lobby", game);
+
+        Lobby emptyLobby = new Lobby("empty lobby test", "", game);
+        lobbyService.saveLobby(emptyLobby);
+
+        User owner = userService.findByUsername("Owner");
+        User playerOne = userService.findByUsername("playerOne");
+        User playerTwo = userService.findByUsername("playerTwo");
+        User inactivePlayer = new User("Inactive", "Inactive", "Player", "inactiveplayer@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
+        userService.save(inactivePlayer);
+
+        Participation participationOwner = new Participation(owner, lobby, ParticipationRole.OWNER);
+        lobby.addParticipation(participationOwner);
+
+        Participation participationPlayerOne = new Participation(playerOne, lobby, ParticipationRole.MEMBER);
+        lobby.addParticipation(participationPlayerOne);
+
+        Participation participationPlayerTwo = new Participation(playerTwo, lobby, ParticipationRole.MEMBER);
+        lobby.addParticipation(participationPlayerTwo);
+
+        Participation participationInactive = new  Participation(inactivePlayer, lobby, ParticipationRole.MEMBER);
+        lobby.addParticipation(participationInactive);
+        participationInactive.setActive(false);
+
+        lobbyService.saveLobby(lobby);
+        participationService.save(participationOwner);
+        participationService.save(participationPlayerOne);
+        participationService.save(participationPlayerTwo);
+        participationService.save(participationInactive);
+
+        List<User> expectedUsers = Arrays.asList(owner, playerOne, playerTwo);
+        List<User> users =  lobbyService.findUsersByLobbyId(lobby.getId());
+
+        assertNotNull(users, "Users should not be null");
+        assertEquals(users.size(), 3, "Should be 3 users, Owner, PlayerOne, PlayerTwo");
+        assertTrue(users.containsAll(expectedUsers), "Users should contain expected users");
+        assertTrue(!users.contains(inactivePlayer), "Inactive user should not be present in lobby");
+
+        List<User> emptyLobbyUsers = lobbyService.findUsersByLobbyId(emptyLobby.getId());
+        assertTrue(emptyLobbyUsers.size() == 0, "Empty users size should be 0");
+
+    }
+
+    @Test
+    @DisplayName("Get a Users Participation by participation id, user id and lobby id ")
     void getUserParticipationByIdLobbyIdAndUserId() {
         //Setup
         Participation participation = createNewParticipation();
@@ -171,11 +235,12 @@ public class LobbyTests {
 
         // Validate
         Optional<Participation> p = participationService.getUserParticipationByIdLobbyIdAndUserId(participation.getId(), owner.getId(), lobby.getId());
-        assertNotNull(p, "Participation should not be null");
+        assertTrue(p.isPresent(), "Participation should not be null");
         assertEquals(userService.findById(owner.getId()).getUsername(), "playerThree");
         assertEquals(lobbyService.findById(lobby.getId()).getId(), 1);
         assertEquals(p.get().isActive(), true, "Participation should be active");
         assertEquals(p.get().getParticipationRole(), ParticipationRole.OWNER, "Participation should have the expected role OWNER");
+        assertTrue(participationRepository.findById(10).isEmpty(), "Participation should not be present for an unknown ID");
     }
 
     Participation createNewParticipation() {

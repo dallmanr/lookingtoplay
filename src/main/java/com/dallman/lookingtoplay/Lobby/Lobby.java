@@ -47,6 +47,12 @@ public class Lobby {
     public Lobby() {
     }
 
+    public Lobby(Game game) {
+        this.game = game;
+        this.lobbyStatus = LobbyStatus.OPEN;
+        this.participations = new ArrayList<>();
+    }
+
     public Lobby(String name, String lobbyInfo, Game game) {
         this.name = name;
         this.lobbyInfo = lobbyInfo;
@@ -126,5 +132,14 @@ public class Lobby {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "Lobby{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", lobbyInfo='" + lobbyInfo + '\'' +
+                '}';
     }
 }

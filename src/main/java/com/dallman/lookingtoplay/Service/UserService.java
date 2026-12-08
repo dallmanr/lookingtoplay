@@ -47,6 +47,10 @@ public class UserService  {
         return userRepository.save(user);
     }
 
+    public void save(User theUser) {
+        userRepository.save(theUser);
+    }
+
     public User findById(int id) {
         User user = userRepository.findById(id).get();
         return user;

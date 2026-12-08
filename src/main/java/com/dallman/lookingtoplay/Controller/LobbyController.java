@@ -1,8 +1,11 @@
 package com.dallman.lookingtoplay.controller;
 
 import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
+import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.lobby.Lobby;
+import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.service.LobbyService;
+import com.dallman.lookingtoplay.user.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -33,8 +36,13 @@ public class LobbyController {
     }
 
     @GetMapping("/newlobby")
-    public String createLobby(@ModelAttribute Lobby lobby, Model model) {
-        model.addAttribute("lobby", new Lobby());
+    public String createLobby(@ModelAttribute Lobby lobby, User user, Game game,  Model model) {
+        List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
+        if  (lobbies != null || !lobbies.isEmpty()) {
+            model.addAttribute("error", new RuntimeException("You are already in an active lobby and cannot be in another"));
+            return "error";
+        }
+        model.addAttribute("lobby", new Lobby(game));
         return "/newlobby";
     }
 
