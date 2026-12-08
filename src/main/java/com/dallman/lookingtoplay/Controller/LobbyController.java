@@ -36,7 +36,7 @@ public class LobbyController {
     }
 
     @GetMapping("/newlobby")
-    public String createLobby(@ModelAttribute Lobby lobby, User user, Game game,  Model model) {
+    public String createLobby(@ModelAttribute Lobby lobby, User user, Game game, Model model) {
         List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
         if  (lobbies != null || !lobbies.isEmpty()) {
             model.addAttribute("error", new RuntimeException("You are already in an active lobby and cannot be in another"));

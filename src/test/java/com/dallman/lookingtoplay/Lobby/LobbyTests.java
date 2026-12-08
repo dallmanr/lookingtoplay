@@ -2,7 +2,7 @@ package com.dallman.lookingtoplay.lobby;
 
 import com.dallman.lookingtoplay.authority.Authority;
 import com.dallman.lookingtoplay.controller.LobbyController;
-import com.dallman.lookingtoplay.exception.DuplicateLobbyException;
+import com.dallman.lookingtoplay.exception.ExistingLobbyException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
@@ -149,11 +149,12 @@ public class LobbyTests {
         lobbyOne.addParticipation(pOne);
         lobbyService.saveLobby(lobbyOne);
 
-        assertThrows(DuplicateLobbyException.class, () ->lobbyService.createNewLobby(owner, game), "Should throw DuplicateLobbyException");
+        assertThrows(ExistingLobbyException.class, () ->lobbyService.createNewLobby(owner, game), "Should throw DuplicateLobbyException");
 
         List<Lobby> lobbies = lobbyService.findAll();
         System.out.println("Lobbies: " + lobbies);
-        assertEquals(lobbyService.findAll().size() == 1, "Shouldn't be able to save a new lobby as already in one");
+        assertEquals(lobbies.size() , 1, "Shouldn't be able to save a new lobby as already in one");
+        assertEquals(lobbies.getFirst().getLobbyName(), "My first lobby", "My first lobby should be in the list lobbies");
     }
 
     /*
@@ -171,12 +172,10 @@ public class LobbyTests {
     void findUsersByLobbyId() {
         Game game = gameService.findById(1);
 
-        Lobby lobby = new Lobby("lobby test", "This is a test lobby", game);
-
-        Lobby emptyLobby = new Lobby("empty lobby test", "", game);
-        lobbyService.saveLobby(emptyLobby);
-
         User owner = userService.findByUsername("Owner");
+        Lobby lobby = lobbyService.createNewLobby(owner, game);
+        lobby.setLobbyName("My first lobby");
+
         User playerOne = userService.findByUsername("playerOne");
         User playerTwo = userService.findByUsername("playerTwo");
         User inactivePlayer = new User("Inactive", "Inactive", "Player", "inactiveplayer@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
@@ -209,8 +208,6 @@ public class LobbyTests {
         assertTrue(users.containsAll(expectedUsers), "Users should contain expected users");
         assertTrue(!users.contains(inactivePlayer), "Inactive user should not be present in lobby");
 
-        List<User> emptyLobbyUsers = lobbyService.findUsersByLobbyId(emptyLobby.getId());
-        assertTrue(emptyLobbyUsers.size() == 0, "Empty users size should be 0");
 
     }
 

@@ -1,6 +1,6 @@
 package com.dallman.lookingtoplay.service;
 
-import com.dallman.lookingtoplay.exception.DuplicateLobbyException;
+import com.dallman.lookingtoplay.exception.ExistingLobbyException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
@@ -9,7 +9,6 @@ import com.dallman.lookingtoplay.repository.LobbyRepository;
 import com.dallman.lookingtoplay.user.User;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,7 +70,7 @@ public class LobbyService {
 
     public Lobby createNewLobby(User user, Game game) {
         if (!lobbyRepository.findByLobbyStatusAndUserId(user.getId(), LobbyStatus.OPEN).isEmpty()) {
-            throw new DuplicateLobbyException("You are already in an OPEN lobby and cannot join or create another");
+            throw new ExistingLobbyException("You are already in an OPEN lobby and cannot join or create another");
         } else {
             return new Lobby(game);
         }
