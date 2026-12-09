@@ -40,8 +40,8 @@ public class ParticipationService {
         return participationRepository.findAll();
     }
 
-    public List<Participation> findByLobby(Lobby lobby) {
-        List<Participation> participations = participationRepository.findByLobby(lobby);
+    public List<Participation> findByLobbyId(int lobbyId) {
+        List<Participation> participations = participationRepository.findByLobbyId(lobbyId);
         return participations;
     }
 
@@ -61,8 +61,16 @@ public class ParticipationService {
         return participationRepository.findUsersByLobbyId(lobbyId);
     }
 
-    public Optional<Participation> getUserParticipationByIdLobbyIdAndUserId(Integer participationId, Integer userId, Integer lobbyId) {
+    public Optional<Participation> getParticipationByLobbyIdAndUserId(Integer userId, Integer lobbyId) {
 
-       return participationRepository. getUserParticipationByIdLobbyIdAndUserId(participationId, userId, lobbyId);
+       return participationRepository. getParticipationByLobbyIdAndUserId(userId, lobbyId);
+    }
+
+    public User getUserFromParticipationId(Integer participationId) {
+        return participationRepository.getUserFromParticipationId(participationId);
+    }
+
+    public Optional<Lobby> getLobbyFromParticipationId(Integer participationId) {
+        return participationRepository.getLobbyFromParticipationId(participationId);
     }
 }

@@ -17,6 +17,8 @@ import java.util.Optional;
 * */
 public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
+    Lobby findById(int id);
+
     Lobby findByLobbyNameIgnoreCase(String lobbyName);
 
     Optional<Lobby> findByLobbyNameIgnoreCaseAndLobbyStatus(String lobbyName, LobbyStatus lobbyStatus);
@@ -25,7 +27,8 @@ public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
     List<Lobby>findByLobbyStatus(LobbyStatus lobbyStatus);
 
-    Lobby findByParticipationsId(Integer participationId);
+    @Query("select p.lobby from Participation p where p.id = :participationId")
+    Lobby findByParticipationId(@Param("participationId")Integer participationId);
 
     @Query("select p.lobby from Participation p where p.lobby.lobbyStatus = :lobbyStatus and p.active and p.user.id = :userId")
     List<Lobby> findByLobbyStatusAndUserId(@Param("userId")int userId, @Param("lobbyStatus")LobbyStatus lobbyStatus);

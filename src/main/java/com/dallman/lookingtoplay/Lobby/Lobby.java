@@ -22,14 +22,8 @@ public class Lobby {
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "lobby", orphanRemoval = true)
-    private List<Participation> participations;
+    private List<Participation> participations = new ArrayList<>();
 
-    /*
-    * There can be many lobbies to one game as other users can create their own instances
-    * A lobby is only ever for one game.
-    * Use LAZY load because we don't want to retrieve all historical lobbies
-    * Do not cascade DELETE because deleting a lobby should not delete the game
-    * */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="game_id")
     private Game game;
@@ -50,7 +44,6 @@ public class Lobby {
     public Lobby(Game game) {
         this.game = game;
         this.lobbyStatus = LobbyStatus.OPEN;
-        this.participations = new ArrayList<>();
     }
 
     public Lobby(String name, String lobbyInfo, Game game) {
@@ -58,8 +51,6 @@ public class Lobby {
         this.lobbyInfo = lobbyInfo;
         this.game = game;
         this.lobbyStatus = LobbyStatus.OPEN;
-        this.participations = new ArrayList<>();
-
     }
 
 
@@ -104,16 +95,10 @@ public class Lobby {
     }
 
     public List<Participation> getParticipations() {
-        if (this.participations == null) {
-            this.participations = new ArrayList<>();
-        }
-        return participations;
+        return this.participations;
     }
 
     public void addParticipation(Participation participation) {
-        if (this.participations == null) {
-            this.participations = new ArrayList<>();
-        }
         if (!this.participations.contains(participation)) {
             this.participations.add(participation);
             participation.setLobby(this);

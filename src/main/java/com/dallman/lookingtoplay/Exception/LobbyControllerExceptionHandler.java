@@ -29,4 +29,15 @@ public class LobbyControllerExceptionHandler {
         model.addAttribute("errorResponse", error);
         return "error";
     }
+
+    @ExceptionHandler
+    public String handleLobbyClosedException(LobbyClosedException e, Model model) {
+        LobbyErrorResponse error = new LobbyErrorResponse();
+        error.setHttpStatus(HttpStatus.NOT_FOUND.value());
+        error.setMessage(e.getMessage());
+        error.setTimestamp(System.currentTimeMillis());
+
+        model.addAttribute("errorResponse", error);
+        return "error";
+    }
 }
