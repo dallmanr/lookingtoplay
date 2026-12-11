@@ -5,10 +5,7 @@ import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name="lobbies")
@@ -126,5 +123,17 @@ public class Lobby {
                 ", name='" + name + '\'' +
                 ", lobbyInfo='" + lobbyInfo + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Lobby lobby = (Lobby) o;
+        return id == lobby.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }
