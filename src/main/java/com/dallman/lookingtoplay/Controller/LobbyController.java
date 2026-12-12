@@ -92,8 +92,8 @@ public class LobbyController {
             model.addAttribute("lobby", lobby);
             return "/lobbies/lobbyinfo";
         } else {
-            LobbyNotFoundException lobbyNotFoundException = new LobbyNotFoundException("Lobby with id: " + lobby.getId() + " not found");
-            model.addAttribute("exception", lobby);
+            LobbyNotFoundException lobbyNotFoundException = new LobbyNotFoundException("Lobby with id: " + id + " not found");
+            model.addAttribute("exception", lobbyNotFoundException);
             return "error";
         }
     }

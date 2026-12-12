@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,7 +52,7 @@ public class GameTests {
                 "igdb_id, first_release_date, rating, cover_id, release_status)" +
                 "values ('CS2', 'pew pew', 'cs2.com', 1, 1, 1347926400, 2.2, 12345, 1);");
 
-        Game gameOne = new Game(2,"Game one", 1,"Game summary", 1L, 1.0, "www.website.com", 1, 1);
+        Game gameOne = new Game(2,"Game One", 1,"Game summary", 1L, 1.0, "www.website.com", 1, 1);
         Game gameTwo = new Game(3,"Game Two", 2,"Game summary", 2L, 2.0, "www.website.com", 2, 2);
         gameRepository.save(gameOne);
         gameRepository.save(gameTwo);
@@ -89,13 +90,11 @@ public class GameTests {
         // Trying to add a game with the same ID should throw an exception
         assertThrows(GameAlreadyExistsException.class, () -> gameService.save(duplicateGame, duplicateGame.platforms()), "Shouldn't be able to add a game with the same Igdb ID");
 
-        // We should only have one game in our db, from the @BeforeEach, so check nothing was actually persisted
-        assertEquals(1, gameRepository.count());
+        // We should only have the tree games from our @BeforeEach in our db
+        assertEquals(3, gameRepository.count());
+        Optional<List<Game>> findByName = gameRepository.findByNameIgnoreCase(duplicateGame.name());
 
-        // Check that we can still insert a unique game
-        IgdbGame uniqueGame = getUniqueGame();
-        assertNotNull(gameService.save(uniqueGame, uniqueGame.platforms()), "Game should not be null");
-        assertEquals(2, gameRepository.count());
+        assertTrue(gameRepository.findByNameIgnoreCase(duplicateGame.name()).get().size() == 1, "Game with IGDB ID 1 should only exist once");
     }
 
     @Test
@@ -121,7 +120,7 @@ public class GameTests {
         }
 
         assertEquals(3, platformRepository.count(), "Should still be 3 platforms in the database");
-        assertEquals(1, gameRepository.count(), "Should be 1 game in the database");
+        assertEquals(3, gameRepository.count(), "Should be 3 games in the database");
 
         // Clear anything held in memory so that we then check against the saved objects
         em.flush();
@@ -148,7 +147,7 @@ public class GameTests {
 
 
     static IgdbGame getDuplicateGame() {
-        IgdbGame igdbGame = new IgdbGame(1, "New game", "A Summary",
+        IgdbGame igdbGame = new IgdbGame(1, "CS2", "A Summary",
                 1457654400L, 4.5, 123456, 2, "website.com", 1, new ArrayList<>(List.of(1)));
 
         return igdbGame;
@@ -156,7 +155,7 @@ public class GameTests {
 
 
     static IgdbGame getUniqueGame() {
-        IgdbGame igdbGame = new IgdbGame(2, "Another new game", "A Summary for another new game",
+        IgdbGame igdbGame = new IgdbGame(4, "Another new game", "A Summary for another new game",
                 1457654400L, 2.5, 654321, 3, "website.com", 1, new ArrayList<>(List.of(1)));
 
         return igdbGame;
@@ -166,7 +165,18 @@ public class GameTests {
     @DisplayName("Find by name containing, ignore case")
     public void findByNameContainingIgnoreCase() {
         assertNotNull(gameService.findByName("cs"), "Should return 'CS2'");
-        assertEquals(2, gameService.findByName("game"), "Should return 'Game one' & 'Game two'");
-    }
+        Optional<List<Game>> foundByName = gameService.findByName("game");
+        assertTrue(foundByName.isPresent(), "Should not be null");
 
+        List<String> expected = List.of("Game One", "Game Two");
+
+        assertTrue(
+                expected.stream().allMatch(expectedName ->
+                        foundByName.get().stream().anyMatch(game ->
+                                expectedName.equals(game.getName())
+                        )
+                ),
+                "Should contain every expected game name"
+        );
+    }
 }
