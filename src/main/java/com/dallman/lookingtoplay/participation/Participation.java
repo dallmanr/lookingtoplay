@@ -14,6 +14,7 @@ public class Participation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="id")
     private int id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -28,13 +29,20 @@ public class Participation {
 
     @Enumerated(EnumType.STRING)
     @NotNull
+    @Column(name="role")
     private ParticipationRole participationRole;
 
+    @Column(name="active")
     private boolean active = true;
 
+    @Column(name="joined_at")
     private Instant joinedAt = Instant.now();
 
     public Participation() {
+    }
+
+    public Participation(ParticipationRole participationRole) {
+        this.participationRole = participationRole;
     }
 
     public Participation(User user, Lobby lobby, ParticipationRole participationRole) {

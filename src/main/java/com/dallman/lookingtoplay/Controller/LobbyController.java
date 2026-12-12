@@ -1,17 +1,20 @@
 package com.dallman.lookingtoplay.controller;
 
+import com.dallman.lookingtoplay.dto.CreateLobbyForm;
 import com.dallman.lookingtoplay.exception.GameNotFoundException;
 import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
+import com.dallman.lookingtoplay.participation.Participation;
+import com.dallman.lookingtoplay.participation.ParticipationRole;
 import com.dallman.lookingtoplay.security.CustomUserDetailsService;
-import com.dallman.lookingtoplay.service.GameService;
-import com.dallman.lookingtoplay.service.LobbyService;
-import com.dallman.lookingtoplay.service.PlatformService;
-import com.dallman.lookingtoplay.service.UserService;
+import com.dallman.lookingtoplay.service.*;
 import com.dallman.lookingtoplay.user.User;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,13 +40,16 @@ public class LobbyController {
 
     private PlatformService platformService;
 
+    private ParticipationService participationService;
+
 
     @Autowired
-    public LobbyController(LobbyService lobbyService, GameService gameService, UserService userService, PlatformService platformService) {
+    public LobbyController(LobbyService lobbyService, GameService gameService, UserService userService, PlatformService platformService, ParticipationService participationService) {
         this.lobbyService = lobbyService;
         this.gameService = gameService;
         this.userService = userService;
         this.platformService = platformService;
+        this.participationService = participationService;
     }
 
     @GetMapping("/lobbies")
@@ -57,7 +64,7 @@ public class LobbyController {
 
     @GetMapping("/createlobby")
     public String createLobby(@RequestParam int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
-        User user = userService.findByUsername(userDetails.getUsername());
+        User user = getUserfromSession(userDetails);
         List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
         if  (lobbies.size() > 0) {
             model.addAttribute("error", new RuntimeException("You are already in an active lobby and cannot be in another"));
@@ -71,17 +78,38 @@ public class LobbyController {
         }
 
         List<Platform> platforms = platformService.getGamePlatforms(game);
-        Lobby lobby = new Lobby(game);
-        model.addAttribute("lobby", lobby);
+        CreateLobbyForm createLobbyForm = new CreateLobbyForm();
+        createLobbyForm.setPlatforms(platforms);
+        model.addAttribute("createLobbyForm", createLobbyForm);
         model.addAttribute("game", game);
-        model.addAttribute("platforms", platforms);
 
         return "/lobbies/newlobby";
     }
 
     @PostMapping("/savelobby")
-    public String saveLobby(@ModelAttribute Lobby lobby, Model model) {
+    public String saveLobby(@Valid @ModelAttribute CreateLobbyForm form, @RequestParam int gameId,
+                            @AuthenticationPrincipal UserDetails userDetails, Model model) {
+        User user = getUserfromSession(userDetails);
+        Game game = gameService.findById(gameId);
+        if (game == null) {
+            model.addAttribute("error", new GameNotFoundException("Game with id " + gameId + " not found"));
+            return "error";
+        }
+
+        Lobby lobby = new Lobby();
+        lobby.setGame(game);
+        lobby.setLobbyName(form.getLobbyName());
+        lobby.setLobbyInfo(form.getLobbyInfo());
+        lobby.setLobbyStatus(LobbyStatus.OPEN);
+        lobby.setMaxPlayers(form.getMaxPlayers());
+        lobby.addParticipation(form.getParticipation());
+        //Participation
+        form.getParticipation().setLobby(lobby);
+        form.getParticipation().setUser(user);
+
+
         lobbyService.saveLobby(lobby);
+
         return "redirect:/lobbies/lobbyinfo" + lobby.getId();
     }
 
@@ -96,5 +124,9 @@ public class LobbyController {
             model.addAttribute("exception", lobbyNotFoundException);
             return "error";
         }
+    }
+
+    private User getUserfromSession(UserDetails userDetails) {
+        return userService.findByUsername(userDetails.getUsername());
     }
 }

@@ -79,4 +79,8 @@ public class GameService {
 
         return gameRepository.save(game);
     }
+
+    public Game finmd() {
+        return null;
+    }
 }
