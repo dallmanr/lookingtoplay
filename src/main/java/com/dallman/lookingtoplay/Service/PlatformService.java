@@ -93,6 +93,10 @@ public class PlatformService {
         }
     }
 
+    public List<Platform> getGamePlatforms(Game game) {
+        return platformRepository.getGamePlatforms(game.getId());
+    }
+
     @Transactional
     public void save(Platform platform) {
         platformRepository.save(platform);

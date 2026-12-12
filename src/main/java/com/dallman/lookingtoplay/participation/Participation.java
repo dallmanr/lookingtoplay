@@ -17,10 +17,12 @@ public class Participation {
     private int id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
     @NotNull
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name="lobby_id")
     @NotNull
     private Lobby lobby;
 

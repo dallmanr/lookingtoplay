@@ -41,4 +41,12 @@ public interface PlatformRepository extends JpaRepository<Platform, Integer> {
     Optional<Platform> findByIdWithGames(@Param("platformId") Integer platformId);
 
     Optional<Platform> findByNameContainingIgnoreCase(String name);
+
+    @Query("""
+    select distinct p
+    from Platform p
+    join p.games g
+    where g.id = :gameId
+    """)
+    List<Platform> getGamePlatforms(@Param("gameId") Integer gameId);
 }

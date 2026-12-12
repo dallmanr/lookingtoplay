@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+
+    <title>New Lobby Details</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h1 class="h4 mb-0">New Lobby</h1>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Game name -->
+                    <div class="mb-3">
+                        <label class="form-label" for="name">
+                            Game
+                        </label>
+
+                        <input
+                                class="form-control"
+                                id="name"
+                                readonly
+                                th:value="${lobby.game.name}"
+                                type="text">
+                    </div>
+
+                    <!-- Lobby name -->
+                    <div class="mb-3">
+                        <label class="form-label" for="name">
+                            Lobby Name
+                        </label>
+
+                        <input
+                                class="form-control"
+                                id="lobbyName"
+                                readonly
+                                th:value="${lobby.name}"
+                                type="text">
+                    </div>
+
+                    <!-- Lobby info -->
+                    <div class="mb-3">
+                        <label class="form-label" for="summary">
+                            Lobby info
+                        </label>
+
+                        <textarea
+                                class="form-control"
+                                id="summary"
+                                readonly
+                                rows="5"
+                                th:text="${lobby.lobbyInfo}"></textarea>
+                    </div>
+
+                    <!-- lobby status -->
+                    <div class="mb-3">
+                        <label class="form-label" for="name">
+                            Status
+                        </label>
+
+                        <input
+                                class="form-control"
+                                id="status"
+                                readonly
+                                th:value="${lobby.lobbyStatus}"
+                                type="text">
+                    </div>
+
+                    <!-- Player count -->
+                    <div class="mb-3">
+                        <label class="form-label" for="name">
+                            Max players
+                        </label>
+
+                        <input
+                                class="form-control"
+                                id="maxPlayers"
+                                readonly
+                                th:value="${lobby.maxPlayers}"
+                                type="text">
+                    </div>
+
+
+                    <!-- Platforms -->
+                    <fieldset class="mb-4">
+                        <legend class="form-label">
+                            Platforms
+                        </legend>
+                            <select class="form-control" id="platformDropdownList">
+                                <option value="0">Select Platform</option>
+                                <option th:each="p : ${platforms}" th:value="${p.abbreviation}" th:text="${p.abbreviation}"></option>
+                            </select>
+
+                        <div
+                                class="d-flex flex-wrap gap-2"
+                                th:if="${platforms != null and not #lists.isEmpty(platforms)}">
+                        </div>
+
+                        <div
+                                class="text-muted"
+                                th:if="${platforms == null or #lists.isEmpty(platforms)}">
+                            No platforms found
+                        </div>
+                    </fieldset>
+
+                    <!-- Buttons and submission form -->
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <button
+                                class="btn btn-secondary"
+                                onclick="history.back()"
+                                type="button">
+                            Cancel
+                        </button>
+
+                        <form
+                                class="d-flex"
+                                method="POST"
+                                th:action="@{/lobbies/savelobby}">
+
+                            <!-- CSRF token -->
+                            <input
+                                    th:name="${_csrf.parameterName}"
+                                    th:value="${_csrf.token}"
+                                    type="hidden">
+
+                            <!-- Game fields -->
+                            <input
+                                    name="id"
+                                    th:value="${lobby.game.id}"
+                                    type="hidden">
+
+                            <button
+                                    class="btn btn-primary ms-2"
+                                    type="submit">
+                                CREATE
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JavaScript Bundle -->
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

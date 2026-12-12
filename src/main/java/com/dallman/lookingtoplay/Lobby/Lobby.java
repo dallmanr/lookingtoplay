@@ -22,8 +22,11 @@ public class Lobby {
     private List<Participation> participations = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="game_id")
+    @JoinColumn(name = "game_id")
     private Game game;
+
+    @Column(name="max_players", nullable = false)
+    private int maxPlayers;
 
     /*
     * Only valid statuses are: OPEN, CLOSED, IN_PROGRESS
@@ -89,6 +92,14 @@ public class Lobby {
 
     public void setLobbyName(String name) {
         this.name = name;
+    }
+
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
+
+    public void setMaxPlayers(int maxPlayers) {
+        this.maxPlayers = maxPlayers;
     }
 
     public List<Participation> getParticipations() {

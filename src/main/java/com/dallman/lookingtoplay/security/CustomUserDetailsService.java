@@ -43,4 +43,20 @@ public class CustomUserDetailsService implements UserDetailsService {
                         .toList())
                 .build();
     }
+
+    public UserDetails loadUserById(int id) throws UsernameNotFoundException {
+        User appUser = userRepository.findById(id);
+        if (appUser == null) {
+            logger.info("No user found with id: " + id);
+            throw new UsernameNotFoundException("user not found: " + id);
+        }
+
+        return org.springframework.security.core.userdetails.User
+                .withUsername(appUser.getUsername())
+                .password(appUser.getPassword())
+                .authorities(appUser.getAuthorities().stream()
+                        .map(authority -> new SimpleGrantedAuthority(authority.getAuthority()))
+                        .toList())
+                .build();
+    }
 }
