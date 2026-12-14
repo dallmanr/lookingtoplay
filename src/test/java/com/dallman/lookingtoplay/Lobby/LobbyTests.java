@@ -65,6 +65,7 @@ public class LobbyTests {
         * Tests for joining a closed/in progress lobby
         * Test for closing a lobby
         * Test for leaving a lobby
+        * Test for max players
      */
 
     @BeforeEach

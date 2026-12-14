@@ -1,6 +1,7 @@
 package com.dallman.lookingtoplay.controller;
 
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
+import com.dallman.lookingtoplay.dto.LobbyView;
 import com.dallman.lookingtoplay.exception.GameNotFoundException;
 import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
@@ -9,36 +10,30 @@ import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
-import com.dallman.lookingtoplay.security.CustomUserDetailsService;
 import com.dallman.lookingtoplay.service.*;
 import com.dallman.lookingtoplay.user.User;
-import jakarta.servlet.http.HttpSession;
-import jakarta.servlet.http.Part;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Controller
 @RequestMapping("/lobbies")
 public class LobbyController {
 
-    private LobbyService lobbyService;
+    private final LobbyService lobbyService;
 
-    private GameService gameService;
+    private final GameService gameService;
 
-    private UserService userService;
+    private final UserService userService;
 
-    private PlatformService platformService;
+    private final PlatformService platformService;
 
     private ParticipationService participationService;
 
@@ -53,10 +48,27 @@ public class LobbyController {
     }
 
     @GetMapping("/lobbies")
-    public String viewOpenLobbies() {
-        List<Lobby> lobbies = lobbyService.findOpenLobbies();
-        if (lobbies != null) {
-            return "/lobbies//viewlobbies";
+    public String viewOpenLobbies(Model model) {
+        List<Lobby> openLobbies = lobbyService.findByLobbyStatus(LobbyStatus.OPEN);
+
+        if (openLobbies != null) {
+            List<LobbyView> lobbyViews = new ArrayList<>();
+            for (Lobby lobby : openLobbies) {
+                User ownerParticipation = participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.OWNER).getFirst();
+                LobbyView lobbyView = new LobbyView();
+                lobbyView.setLobbyId(lobby.getId());
+                lobbyView.setOwner(ownerParticipation);
+                lobbyView.setOwnerRating(5);
+                lobbyView.setParticipationMembers(participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.MEMBER));
+                lobbyView.setLobbyName(lobby.getLobbyName());
+                lobbyView.setLobbyStatus(lobby.getLobbyStatus());
+                lobbyView.setMaxPlayers(lobby.getMaxPlayers());
+                lobbyView.setLobbyDescription(lobby.getLobbyInfo());
+                lobbyView.setPlatform(new Platform(6, "PC", "PC"));
+                lobbyViews.add(lobbyView);
+            }
+            model.addAttribute("lobbyViews", lobbyViews);
+            return "/lobbies/lobbies";
         } else {
             return "error";
         }
@@ -64,9 +76,9 @@ public class LobbyController {
 
     @GetMapping("/createlobby")
     public String createLobby(@RequestParam int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
-        User user = getUserfromSession(userDetails);
+        User user = getUserFromSession(userDetails);
         List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
-        if  (lobbies.size() > 0) {
+        if (!lobbies.isEmpty()) {
             model.addAttribute("error", new RuntimeException("You are already in an active lobby and cannot be in another"));
             return "error";
         }
@@ -89,7 +101,7 @@ public class LobbyController {
     @PostMapping("/savelobby")
     public String saveLobby(@Valid @ModelAttribute CreateLobbyForm form, @RequestParam int gameId,
                             @AuthenticationPrincipal UserDetails userDetails, Model model) {
-        User user = getUserfromSession(userDetails);
+        User user = getUserFromSession(userDetails);
         Game game = gameService.findById(gameId);
         if (game == null) {
             model.addAttribute("error", new GameNotFoundException("Game with id " + gameId + " not found"));
@@ -106,11 +118,12 @@ public class LobbyController {
         //Participation
         form.getParticipation().setLobby(lobby);
         form.getParticipation().setUser(user);
-
+        //TODO - Fix form submission to get just the selected platform for the given lobby
+//        lobby.setLobbyPlatform(form.getPlatforms().getFirst());
 
         lobbyService.saveLobby(lobby);
 
-        return "redirect:/lobbies/lobbyinfo" + lobby.getId();
+        return "redirect:/lobbies/details" + lobby.getId();
     }
 
     @GetMapping("/viewlobby")
@@ -126,7 +139,22 @@ public class LobbyController {
         }
     }
 
-    private User getUserfromSession(UserDetails userDetails) {
+    //TODO edit should be restricted to owner
+    //edit lobby needs list of platforms for the given game
+    //Game should not be editable when created
+    //Needs delete lobby button
+    @GetMapping("/edit/{id}")
+    public String editLobby(@PathVariable("id")int id, Model model) {
+        Lobby lobby = lobbyService.findById(id);
+        if (lobby != null) {
+            model.addAttribute("lobby", lobby);
+            return "/lobbies/editlobby";
+        } else {
+            return "error";
+        }
+    }
+
+    private User getUserFromSession(UserDetails userDetails) {
         return userService.findByUsername(userDetails.getUsername());
     }
 }

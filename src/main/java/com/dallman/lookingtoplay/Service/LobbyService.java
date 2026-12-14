@@ -54,8 +54,8 @@ public class LobbyService {
         return lobbyRepository.findByGameNameIgnoreCaseAndLobbyStatus(lobbyName, LobbyStatus.OPEN);
     }
 
-    public List<Lobby> findOpenLobbies() {
-        return lobbyRepository.findByLobbyStatus(LobbyStatus.OPEN);
+    public List<Lobby> findByLobbyStatus(LobbyStatus lobbyStatus) {
+        return lobbyRepository.findByLobbyStatus(lobbyStatus);
     }
 
     public List<Lobby> findAll() {

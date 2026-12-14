@@ -3,6 +3,7 @@ package com.dallman.lookingtoplay.service;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
+import com.dallman.lookingtoplay.participation.ParticipationRole;
 import com.dallman.lookingtoplay.repository.LobbyRepository;
 import com.dallman.lookingtoplay.repository.ParticipationRepository;
 import com.dallman.lookingtoplay.user.User;
@@ -72,5 +73,9 @@ public class ParticipationService {
 
     public Optional<Lobby> getLobbyFromParticipationId(Integer participationId) {
         return participationRepository.getLobbyFromParticipationId(participationId);
+    }
+
+    public List<User> findUsersByParticipationRoleForLobby(Integer lobbyId, ParticipationRole  participationRole) {
+        return participationRepository.findUsersByParticipationRoleForLobby(lobbyId, participationRole);
     }
 }

@@ -1,6 +1,7 @@
 package com.dallman.lookingtoplay.lobby;
 
 import com.dallman.lookingtoplay.game.Game;
+import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.*;
@@ -37,6 +38,10 @@ public class Lobby {
 
     @Column(name="lobby_info")
     private String lobbyInfo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="platform_id")
+    private Platform platform;
 
     public Lobby() {
     }
@@ -104,6 +109,14 @@ public class Lobby {
 
     public List<Participation> getParticipations() {
         return this.participations;
+    }
+
+    public Platform getPlatform() {
+        return platform;
+    }
+
+    public void setPlatform(Platform platform) {
+        this.platform = platform;
     }
 
     public void addParticipation(Participation participation) {

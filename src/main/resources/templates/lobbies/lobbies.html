@@ -7,12 +7,8 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title th:text="${pageTitle ?: 'Game Lobbies'}">Template</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-
     <link rel="stylesheet" th:href="@{/styles.css}">
 </head>
 <body>
@@ -32,46 +28,51 @@
         </tr>
         </thead>
         <tbody>
-        <!-- One row per lobby in the "lobbies" model attribute -->
-        <tr th:each="lobby : ${lobbies}">
+        <tr th:each="lobby : ${lobbyViews}">
             <td th:text="${lobby.owner.username}">Owner</td>
             <td>
-                <span th:if="${lobby.owner.rating != null}">
+                <span th:if="${lobby.ownerRating != null}">
                     <i class="bi bi-star-fill text-warning"></i>
-                    <span th:text="${#numbers.formatDecimal(lobby.owner.rating, 1, 1)}">4.5</span>
+                    <span th:text="${#numbers.formatDecimal(lobby.ownerRating, 1, 1)}">4.5</span>
                 </span>
-                <span th:unless="${lobby.owner.rating != null}" class="text-muted">N/A</span>
+                <span class="text-muted" th:unless="${lobby.ownerRating != null}">N/A</span>
             </td>
-            <td th:text="${lobby.platform}">PC</td>
+            <td th:text="${lobby.platform.name}">PC</td>
             <td>
-                <span th:each="player, stat : ${lobby.players}">
-                    <span th:text="${player.username}">Player</span><span th:unless="${stat.last}">, </span>
+                <span th:each="player : ${lobby.participationMembers}">
+                    <span th:text="${player.user.username}">Player</span>
                 </span>
-                <span th:if="${#lists.isEmpty(lobby.players)}" class="text-muted">No players yet</span>
+                <span class="text-muted" th:if="${#lists.isEmpty(lobby.participationMembers)}">
+                    No players yet
+                </span>
             </td>
-            <td th:text="${lobby.description}">Description</td>
-            <td th:text="${#temporals.format(lobby.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026 12:00</td>
-            <td th:text="${#lists.size(lobby.players)} + ' / ' + ${lobby.maxPlayers}">2 / 4</td>
+            <td th:text="${lobby.lobbyDescription}">Description</td>
+            <td th:text="${#temporals.format(lobby.createdDate, 'dd MMM yyyy HH:mm')}">
+                01 Jan 2026 12:00
+            </td>
+            <td th:text="${#lists.size(lobby.participationMembers) + 1} + ' / ' + ${lobby.maxPlayers}">
+                2 / 4
+            </td>
             <td>
-                <span th:if="${#lists.size(lobby.players) >= lobby.maxPlayers}" class="badge text-bg-danger">Full</span>
-                <span th:unless="${#lists.size(lobby.players) >= lobby.maxPlayers}" class="badge text-bg-success">Open</span>
+                <span class="badge text-bg-danger"
+                      th:if="${#lists.size(lobby.participationMembers) + 1 >= lobby.maxPlayers}">Full</span>
+                <span class="badge text-bg-success"
+                      th:unless="${#lists.size(lobby.participationMembers) + 1 >= lobby.maxPlayers}">Open</span>
             </td>
             <td>
                 <a class="btn btn-sm btn-outline-primary me-1"
-                   th:href="@{/lobbies/{id}/edit(id=${lobby.id})}"
+                   th:href="@{/lobbies/edit/{id}(id=${lobby.lobbyId})}"
                    title="Edit lobby">
                     <i class="bi bi-pencil"></i>
                 </a>
             </td>
         </tr>
 
-        <!-- Empty state -->
-        <tr th:if="${#lists.isEmpty(lobbies)}">
-            <td colspan="9" class="text-center text-muted py-4">No lobbies found.</td>
+        <tr th:if="${#lists.isEmpty(lobbyViews)}">
+            <td class="text-center text-muted py-4" colspan="9">No lobbies found.</td>
         </tr>
         </tbody>
     </table>
 </div>
-
 </body>
 </html>

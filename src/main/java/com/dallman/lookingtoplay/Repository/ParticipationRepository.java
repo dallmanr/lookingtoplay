@@ -3,14 +3,17 @@ package com.dallman.lookingtoplay.repository;
 import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
+import com.dallman.lookingtoplay.participation.ParticipationRole;
 import com.dallman.lookingtoplay.user.User;
 
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.servlet.http.Part;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 
 public interface ParticipationRepository extends JpaRepository<Participation, Integer> {
 
@@ -34,4 +37,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, In
 
     @Query("select p.lobby from Participation p where p.id =: participationId")
     Optional<Lobby> getLobbyFromParticipationId(@Param("participationId") Integer participationId);
+
+    @Query("select p.user from Participation p where p.lobby.id = :lobbyId and p.participationRole = :participationRole")
+    List<User> findUsersByParticipationRoleForLobby(@Param("lobbyId") Integer lobbyId, @Param("participationRole") ParticipationRole participationRole);
 }
