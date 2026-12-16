@@ -17,11 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/lobbies")
@@ -59,6 +62,7 @@ public class LobbyController {
                 lobbyView.setLobbyId(lobby.getId());
                 lobbyView.setOwner(ownerParticipation);
                 lobbyView.setOwnerRating(5);
+                lobbyView.setGame(lobby.getGame());
                 lobbyView.setParticipationMembers(participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.MEMBER));
                 lobbyView.setLobbyName(lobby.getLobbyName());
                 lobbyView.setLobbyStatus(lobby.getLobbyStatus());
@@ -126,16 +130,19 @@ public class LobbyController {
         return "redirect:/lobbies/details" + lobby.getId();
     }
 
-    @GetMapping("/viewlobby")
-    public String viewLobbyInfo(@RequestParam("id") int id, Model model) {
+    //TODO
+    // User shouldn't be able to join or see the button to join if already in the lobby
+    @PostMapping("/joinlobby/{id}")
+    public String joinLobby(@PathVariable int id, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         Lobby lobby = lobbyService.findById(id);
-        if (lobby != null) {
-            model.addAttribute("lobby", lobby);
-            return "/lobbies/lobbyinfo";
-        } else {
-            LobbyNotFoundException lobbyNotFoundException = new LobbyNotFoundException("Lobby with id: " + id + " not found");
-            model.addAttribute("exception", lobbyNotFoundException);
+        if (lobby == null) {
             return "error";
+        } else {
+            User user = getUserFromSession(userDetails);
+            Participation member = new Participation(user, lobby, ParticipationRole.MEMBER);
+            lobby.addParticipation(member);
+            lobbyService.saveLobby(lobby);
+            return "redirect:/lobbies/viewlobby/" + lobby.getId();
         }
     }
 
@@ -143,13 +150,50 @@ public class LobbyController {
     //edit lobby needs list of platforms for the given game
     //Game should not be editable when created
     //Needs delete lobby button
-    @GetMapping("/edit/{id}")
-    public String editLobby(@PathVariable("id")int id, Model model) {
+    @GetMapping("/viewlobby/{id}")
+    public String viewLobby(@PathVariable("id")int id, Model model) {
         Lobby lobby = lobbyService.findById(id);
         if (lobby != null) {
+            List<Platform> platforms = platformService.getGamePlatforms(lobby.getGame());
             model.addAttribute("lobby", lobby);
-            return "/lobbies/editlobby";
+            model.addAttribute("lobbyStatuses", LobbyStatus.values());
+            model.addAttribute("platforms", platforms);
+            model.addAttribute("participations", participationService.findByLobbyId(lobby.getId()));
+            model.addAttribute("owner", participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.OWNER).getFirst());
+            return "/lobbies/lobbydetails";
         } else {
+            return "error";
+        }
+    }
+
+    @PostMapping("/removeparticipation/{pid}/{lid}")
+    @Transactional
+    public String removeParticipationFromLobby(@PathVariable("pid") int pid, @PathVariable("lid") int lid, Model model) {
+        // Get the lobby by id/model(?)
+        // Find the participation by id
+        // Remove Participation from lobby
+        // Update lobby
+        System.out.println("remove participation from lobby");
+        return "redirect:/lobbies/edit/" + lid;
+    }
+
+    @PostMapping
+    @Transactional
+    public String leaveLobby(@PathVariable("id") int id, Model model) {
+
+
+        return "redirect:lobbies/";
+    }
+
+    @GetMapping("/viewparticipation/{id}")
+    public String viewParticipation(@PathVariable("id") int id, Model model) {
+        System.out.println("view participation from lobby");
+        Optional<Participation> participation = participationService.findById(id);
+        if (participation.isPresent()) {
+            model.addAttribute("participation", participation);
+//            return "/participation/viewparticipation";
+            return "redirect:/lobbies/edit/" + 23;
+        } else  {
             return "error";
         }
     }

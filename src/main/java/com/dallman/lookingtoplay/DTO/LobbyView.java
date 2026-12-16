@@ -1,5 +1,6 @@
 package com.dallman.lookingtoplay.dto;
 
+import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.user.User;
@@ -8,6 +9,8 @@ import java.time.Instant;
 import java.util.List;
 
 public class LobbyView {
+
+    private Game game;
 
     private int lobbyId;
 
@@ -107,5 +110,13 @@ public class LobbyView {
 
     public void setCreatedDate(Instant createdDate) {
         this.createdDate = createdDate;
+    }
+
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    public Game getGame() {
+        return game;
     }
 }

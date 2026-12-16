@@ -52,7 +52,7 @@ public class UserService  {
     }
 
     public User findById(int id) {
-        User user = userRepository.findById(id).get();
+        User user = userRepository.findById(id);
         return user;
     }
 }
