@@ -229,7 +229,7 @@ public class LobbyTests {
 
         //Close the lobby
         savedLobby.setLobbyStatus(LobbyStatus.CLOSED);
-        savedLobby = lobbyService.saveLobby(savedLobby);
+        lobbyService.saveLobby(savedLobby);
 
         assertEquals("userOne lobby", savedLobby.getLobbyName(), "savedLobby name should be 'userOne lobby'");
 
@@ -260,21 +260,21 @@ public class LobbyTests {
         User owner = userService.findByUsername("Owner");
         Lobby lobby = lobbyService.createNewLobby(owner, game);
         lobby.setLobbyName("My first lobby");
-        Lobby savedLobby = lobbyService.saveLobby(lobby);
+        lobbyService.saveLobby(lobby);
 
         User playerOne = userService.findByUsername("playerOne");
-        savedLobby = lobbyService.joinLobby(savedLobby.getId(), playerOne.getId());
+        lobby = lobbyService.joinLobby(lobby.getId(), playerOne.getId());
 
         User playerTwo = userService.findByUsername("playerTwo");
-        savedLobby = lobbyService.joinLobby(savedLobby.getId(), playerTwo.getId());
+        lobby = lobbyService.joinLobby(lobby.getId(), playerTwo.getId());
 
         User inactivePlayer = new User("Inactive", "Inactive", "Player", "inactiveplayer@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
         inactivePlayer = userService.save(inactivePlayer);
 
-        savedLobby = lobbyService.joinLobby(lobby.getId(), inactivePlayer.getId());
+        lobby = lobbyService.joinLobby(lobby.getId(), inactivePlayer.getId());
 
         // Set Participation status to false for inactivePlayer
-        Optional<Participation> inactivePlayerParticipation = participationService.getParticipationByLobbyIdAndUserId(inactivePlayer.getId(), savedLobby.getId());
+        Optional<Participation> inactivePlayerParticipation = participationService.getParticipationByLobbyIdAndUserId(inactivePlayer.getId(), lobby.getId());
         assertTrue(inactivePlayerParticipation.isPresent(), "inactivePlayerParticipation should be present");
         inactivePlayerParticipation.ifPresent(participation -> participation.setActive(false));
         participationService.save(inactivePlayerParticipation.get());
