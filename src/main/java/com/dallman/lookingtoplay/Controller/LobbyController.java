@@ -3,7 +3,6 @@ package com.dallman.lookingtoplay.controller;
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
 import com.dallman.lookingtoplay.dto.LobbyView;
 import com.dallman.lookingtoplay.exception.GameNotFoundException;
-import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.Lobby;
@@ -21,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,8 +36,14 @@ public class LobbyController {
 
     private final PlatformService platformService;
 
-    private ParticipationService participationService;
+    private final ParticipationService participationService;
 
+    /*
+        * TODO - Add merge/update lobby method
+        * TODO - Leave lobby method
+        * TODO - Fix form submission to get just the selected platform for the given lobby in saveLobby()
+        * TODO - Delete lobby method
+     */
 
     @Autowired
     public LobbyController(LobbyService lobbyService, GameService gameService, UserService userService, PlatformService platformService, ParticipationService participationService) {
@@ -79,7 +83,7 @@ public class LobbyController {
     }
 
     @GetMapping("/createlobby")
-    public String createLobby(@RequestParam int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String createLobby(@PathVariable int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = getUserFromSession(userDetails);
         List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
         if (!lobbies.isEmpty()) {
@@ -122,7 +126,6 @@ public class LobbyController {
         //Participation
         form.getParticipation().setLobby(lobby);
         form.getParticipation().setUser(user);
-        //TODO - Fix form submission to get just the selected platform for the given lobby
 //        lobby.setLobbyPlatform(form.getPlatforms().getFirst());
 
         lobbyService.saveLobby(lobby);
@@ -130,10 +133,8 @@ public class LobbyController {
         return "redirect:/lobbies/details" + lobby.getId();
     }
 
-    //TODO
-    // User shouldn't be able to join or see the button to join if already in the lobby
     @PostMapping("/joinlobby/{id}")
-    public String joinLobby(@PathVariable int id, @AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String joinLobby(@PathVariable int id, @AuthenticationPrincipal UserDetails userDetails) {
         Lobby lobby = lobbyService.findById(id);
         if (lobby == null) {
             return "error";
@@ -148,8 +149,6 @@ public class LobbyController {
 
     //TODO edit should be restricted to owner
     //edit lobby needs list of platforms for the given game
-    //Game should not be editable when created
-    //Needs delete lobby button
     @GetMapping("/viewlobby/{id}")
     public String viewLobby(@PathVariable("id")int id, Model model) {
         Lobby lobby = lobbyService.findById(id);
@@ -170,7 +169,7 @@ public class LobbyController {
 
     @PostMapping("/removeparticipation/{pid}/{lid}")
     @Transactional
-    public String removeParticipationFromLobby(@PathVariable("pid") int pid, @PathVariable("lid") int lid, Model model) {
+    public String removeParticipationFromLobby(@PathVariable("pid") int pid, @PathVariable("lid") int lid) {
         // Get the lobby by id/model(?)
         // Find the participation by id
         // Remove Participation from lobby
