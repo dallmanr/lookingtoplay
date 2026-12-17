@@ -158,7 +158,9 @@ public class LobbyController {
             model.addAttribute("lobby", lobby);
             model.addAttribute("lobbyStatuses", LobbyStatus.values());
             model.addAttribute("platforms", platforms);
+            List<Participation> participations = participationService.findByLobbyId(lobby.getId());
             model.addAttribute("participations", participationService.findByLobbyId(lobby.getId()));
+//            model.addAttribute("members", participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.MEMBER));
             model.addAttribute("owner", participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.OWNER).getFirst());
             return "/lobbies/lobbydetails";
         } else {
