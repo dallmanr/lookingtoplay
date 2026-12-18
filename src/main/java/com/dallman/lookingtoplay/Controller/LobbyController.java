@@ -3,8 +3,8 @@ package com.dallman.lookingtoplay.controller;
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
 import com.dallman.lookingtoplay.dto.LobbyView;
 import com.dallman.lookingtoplay.exception.ExistingLobbyException;
-import com.dallman.lookingtoplay.exception.GameNotFoundException;
 import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
+import com.dallman.lookingtoplay.exception.PlatformNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.Lobby;
@@ -19,6 +19,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -100,31 +101,28 @@ public class LobbyController {
         }
     }
 
-    @PostMapping("/savelobby")
-    public String saveNewLobby(@Valid @ModelAttribute CreateLobbyForm form, @RequestParam int gameId,
-                            @AuthenticationPrincipal UserDetails userDetails, Model model) {
-        User user = getUserFromSession(userDetails);
+    @PostMapping("/savelobby/{gameId}")
+    public String saveNewLobby(@PathVariable int gameId, @Valid @ModelAttribute("createLobbyForm") CreateLobbyForm form,
+                            BindingResult bindingResult, @AuthenticationPrincipal UserDetails userDetails, Model model) {
+
+        User owner = getUserFromSession(userDetails);
         Game game = gameService.findById(gameId);
-        if (game == null) {
-            model.addAttribute("error", new GameNotFoundException("Game with id " + gameId + " not found"));
-            return "error";
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("game", game);
+            model.addAttribute("platforms", platformService.getGamePlatforms(game));
+            return "/lobbies/newlobby";
         }
 
-        Lobby lobby = new Lobby();
-        lobby.setGame(game);
-        lobby.setLobbyName(form.getLobbyName());
-        lobby.setLobbyInfo(form.getLobbyInfo());
-        lobby.setLobbyStatus(LobbyStatus.OPEN);
-        lobby.setMaxPlayers(form.getMaxPlayers());
-        lobby.addParticipation(form.getParticipation());
-        //Participation
-        form.getParticipation().setLobby(lobby);
-        form.getParticipation().setUser(user);
-//        lobby.setLobbyPlatform(form.getPlatforms().getFirst());
+        try {
+            Lobby lobby = lobbyService.saveNewLobby(form, owner, game);
+            return "redirect:/lobbies/viewlobby/" + lobby.getId();
+        } catch (PlatformNotFoundException e) {
+            bindingResult.rejectValue("platformId", "invalid", e.getMessage());
+            model.addAttribute("game", game);
+            model.addAttribute("platforms", platformService.getGamePlatforms(game));
+            return "/lobbies/newlobby";
+        }
 
-        lobbyService.saveLobby(lobby);
-
-        return "redirect:/lobbies/details" + lobby.getId();
     }
 
     @PostMapping("/joinlobby/{id}")
@@ -142,16 +140,16 @@ public class LobbyController {
     //edit lobby needs list of platforms for the given game
     @GetMapping("/viewlobby/{id}")
     public String viewLobby(@PathVariable("id")int id, Model model) {
-        Lobby lobby = lobbyService.findById(id);
-        if (lobby != null) {
-            List<Platform> platforms = platformService.getGamePlatforms(lobby.getGame());
-            model.addAttribute("lobby", lobby);
+        Optional<Lobby> lobby = lobbyService.findById(id);
+        if (lobby.isPresent()) {
+            List<Platform> platforms = platformService.getGamePlatforms(lobby.get().getGame());
+            model.addAttribute("lobby", lobby.get());
             model.addAttribute("lobbyStatuses", LobbyStatus.values());
             model.addAttribute("platforms", platforms);
-            List<Participation> participations = participationService.findByLobbyId(lobby.getId());
-            model.addAttribute("participations", participationService.findByLobbyId(lobby.getId()));
+            List<Participation> participations = participationService.findByLobbyId(lobby.get().getId());
+            model.addAttribute("participations", participationService.findByLobbyId(lobby.get().getId()));
 //            model.addAttribute("members", participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.MEMBER));
-            model.addAttribute("owner", participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.OWNER).getFirst());
+            model.addAttribute("owner", participationService.findUsersByParticipationRoleForLobby(lobby.get().getId(), ParticipationRole.OWNER).getFirst());
             return "/lobbies/lobbydetails";
         } else {
             return "error";
@@ -171,13 +169,13 @@ public class LobbyController {
     @PostMapping("/leavelobby/{id}")
     public String leaveLobby(@PathVariable("id") int id, @AuthenticationPrincipal UserDetails userDetails) {
         User user = getUserFromSession(userDetails);
-        Lobby lobby = lobbyService.findById(id);
-        if (lobby != null && user != null) {
-            Optional<Participation> participation = participationService.getParticipationByLobbyIdAndUserId(user.getId(), lobby.getId());
+        Optional<Lobby> lobby = lobbyService.findById(id);
+        if (lobby.isPresent()) {
+            Optional<Participation> participation = participationService.getParticipationByLobbyIdAndUserId(user.getId(), lobby.get().getId());
             if (participation.isPresent()) {
-                lobbyService.removeParticipation(lobby, user, participation);
+                lobbyService.removeParticipation(lobby.get(), participation);
             } else {
-                throw new RuntimeException("Participation for lobby " + lobby.getId() + " not found");
+                throw new RuntimeException("Participation for lobby " + lobby.get().getId() + " not found");
             }
         } else throw new LobbyNotFoundException("Lobby with id " + id + " not found");
 

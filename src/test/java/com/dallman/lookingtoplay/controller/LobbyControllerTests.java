@@ -73,16 +73,17 @@ class LobbyControllerTests {
 
     @Test
     @WithMockUser(username = "lobby-owner", roles = "USER")
-    void includesSelectedGameIdInNewLobbyForm() throws Exception {
-        String html = mockMvc.perform(get("/lobbies/createlobby").param("gameid", game.getId().toString()))
+    void rendersNewLobbyFormWithNullablePlatformSelection() throws Exception {
+        String html = mockMvc.perform(get("/lobbies/createlobby/" + game.getId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("/lobbies/newlobby"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
-        assertTrue(html.contains("name=\"gameId\""));
-        assertTrue(html.contains("value=\"" + game.getId() + "\""));
+        assertTrue(html.contains("/lobbies/savelobby/" + game.getId()));
+        assertTrue(html.contains("name=\"platformId\""));
+        assertTrue(html.contains("<option value=\"\">Select Platform</option>"));
     }
 
     @Test

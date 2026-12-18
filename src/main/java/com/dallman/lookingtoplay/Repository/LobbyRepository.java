@@ -17,8 +17,6 @@ import java.util.Optional;
 * */
 public interface LobbyRepository extends JpaRepository<Lobby,Integer> {
 
-    Lobby findById(int id);
-
     Lobby findByLobbyNameIgnoreCase(String lobbyName);
 
     Optional<Lobby> findByLobbyNameIgnoreCaseAndLobbyStatus(String lobbyName, LobbyStatus lobbyStatus);

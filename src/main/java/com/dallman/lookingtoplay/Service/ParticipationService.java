@@ -78,4 +78,8 @@ public class ParticipationService {
     public List<User> findUsersByParticipationRoleForLobby(Integer lobbyId, ParticipationRole  participationRole) {
         return participationRepository.findUsersByParticipationRoleForLobby(lobbyId, participationRole);
     }
+
+    public List<Participation> findAllByLobbyIdAndActiveStatus(int lobbyId, boolean active) {
+        return participationRepository.findAllByLobbyIdAndActiveStatus(lobbyId, active);
+    }
 }

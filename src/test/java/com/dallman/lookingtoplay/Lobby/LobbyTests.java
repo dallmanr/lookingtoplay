@@ -4,6 +4,7 @@ import com.dallman.lookingtoplay.authority.Authority;
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
 import com.dallman.lookingtoplay.exception.ExistingLobbyException;
 import com.dallman.lookingtoplay.exception.LobbyClosedException;
+import com.dallman.lookingtoplay.exception.PlatformNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.participation.Participation;
@@ -130,13 +131,14 @@ public class LobbyTests {
         createLobbyForm.setMaxPlayers(5);
         createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
         createLobbyForm.setPlatformId(platforms.get(0).getId());
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
+        assertEquals(platforms.get(0).getId(), lobby.getPlatform().getId());
 
         //Check the lobby has been saved properly
-        Lobby savedLobby = lobbyService.findById(lobby.getId());
+        Optional<Lobby> savedLobby = lobbyService.findById(lobby.getId());
 
-        savedLobby = lobbyService.joinLobby(savedLobby.getId(), playerOne.getId());
-        savedLobby = lobbyService.joinLobby(savedLobby.getId(), playerTwo.getId());
+        savedLobby = Optional.ofNullable(lobbyService.joinLobby(savedLobby.get().getId(), playerOne.getId()));
+        savedLobby = Optional.ofNullable(lobbyService.joinLobby(savedLobby.get().getId(), playerTwo.getId()));
 
         assertNotNull(savedLobby, "Lobby should not be null");
 
@@ -152,12 +154,27 @@ public class LobbyTests {
         }};
 
         // Get the participations
-        List<Participation> participations = participationService.findByLobbyId(savedLobby.getId());
+        List<Participation> participations = participationService.findByLobbyId(savedLobby.get().getId());
         for (Participation p : participations) {
             String username = participationService.getUserFromParticipationId(p.getId()).getUsername();
             assertEquals(expectedRoles.get(username), p.getParticipationRole(),
                     "Unexpected role for user " + username);
         }
+    }
+
+    @Test
+    @DisplayName("Reject a platform that is not supported by the selected game")
+    void rejectPlatformNotSupportedByGame() {
+        User owner = userRepository.findByUsername("Owner");
+        Game game = gameRepository.findByIgdbId(1);
+        CreateLobbyForm form = lobbyService.createNewLobby(owner, game);
+        form.setLobbyName("Invalid platform lobby");
+        form.setLobbyInfo("Lobby info");
+        form.setMaxPlayers(5);
+        form.setPlatformId(Integer.MAX_VALUE);
+
+        assertThrows(PlatformNotFoundException.class, () -> lobbyService.saveNewLobby(form, owner, game));
+        assertTrue(lobbyRepository.findAll().isEmpty());
     }
 
     @Test
@@ -173,7 +190,7 @@ public class LobbyTests {
         createLobbyForm.setMaxPlayers(5);
         createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
         createLobbyForm.setPlatformId(platforms.get(0).getId());
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
 
         assertThrows(ExistingLobbyException.class, () -> lobbyService.createNewLobby(owner, game));
 
@@ -214,7 +231,7 @@ public class LobbyTests {
         createLobbyFormOne.setMaxPlayers(5);
         createLobbyFormOne.setPlatforms(platforms);
         createLobbyFormOne.setPlatformId(platforms.get(0).getId());
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyFormOne);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyFormOne, userOne, game);
 
         //UserTwo joins the lobby
         lobbyService.joinLobby(lobby.getId(), userTwo.getId());
@@ -226,7 +243,7 @@ public class LobbyTests {
         createLobbyFormTwo.setMaxPlayers(5);
         createLobbyFormTwo.setPlatforms(platforms);
         createLobbyFormTwo.setPlatformId(platforms.get(0).getId());
-        Lobby lobbyTwo = lobbyService.saveNewLobby(createLobbyFormTwo);
+        Lobby lobbyTwo = lobbyService.saveNewLobby(createLobbyFormTwo, userThree, game);
 
         List<Lobby> expectedLobbies = new ArrayList<>(List.of(lobby, lobbyTwo));
         List<Lobby> actualLobbies = lobbyService.findAll();
@@ -253,10 +270,10 @@ public class LobbyTests {
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
-        createLobbyForm.setGame(game);
+        createLobbyForm.setGameName(game.getName());
         createLobbyForm.setPlatformId(platform.get(0).getId());
 
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, userOne, game);
 
 
         //Check lobby has been saved and status is open
@@ -300,10 +317,10 @@ public class LobbyTests {
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
-        createLobbyForm.setGame(game);
+        createLobbyForm.setGameName(game.getName());
         createLobbyForm.setPlatformId(platform.get(0).getId());
 
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
 
         User playerOne = userService.findByUsername("playerOne");
         lobby = lobbyService.joinLobby(lobby.getId(), playerOne.getId());
@@ -349,15 +366,14 @@ public class LobbyTests {
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
-        createLobbyForm.setGame(game);
         createLobbyForm.setPlatformId(platform.get(0).getId());
 
-        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm);
+        Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
 
-        Lobby savedLobby = lobbyService.findById(lobby.getId());
+        Optional<Lobby> savedLobby = lobbyService.findById(lobby.getId());
 
-        lobbyService.joinLobby(savedLobby.getId(), playerOne.getId());
-        lobbyService.joinLobby(savedLobby.getId(), playerTwo.getId());
+        lobbyService.joinLobby(savedLobby.get().getId(), playerOne.getId());
+        lobbyService.joinLobby(savedLobby.get().getId(), playerTwo.getId());
 
         // Validate
         Optional<Participation> ownerP = participationService.getParticipationByLobbyIdAndUserId(owner.getId(), lobby.getId());

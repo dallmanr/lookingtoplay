@@ -1,10 +1,7 @@
 package com.dallman.lookingtoplay.service;
 
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
-import com.dallman.lookingtoplay.exception.ExistingLobbyException;
-import com.dallman.lookingtoplay.exception.LobbyClosedException;
-import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
-import com.dallman.lookingtoplay.exception.PlatformNotFoundException;
+import com.dallman.lookingtoplay.exception.*;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.Lobby;
@@ -15,10 +12,12 @@ import com.dallman.lookingtoplay.repository.LobbyRepository;
 import com.dallman.lookingtoplay.repository.ParticipationRepository;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -37,17 +36,19 @@ public class LobbyService {
 
     private final UserService userService;
 
+    private final GameService gameService;
 
 
     public LobbyService(LobbyRepository lobbyRepository, ParticipationService participationService,
-                        UserService userService, PlatformService platformService) {
+                        UserService userService, PlatformService platformService, GameService gameService) {
         this.lobbyRepository = lobbyRepository;
         this.participationService = participationService;
         this.userService = userService;
         this.platformService = platformService;
+        this.gameService = gameService;
     }
 
-    public Lobby findById(int id) {
+    public Optional<Lobby> findById(int id) {
         return lobbyRepository.findById(id);
     }
 
@@ -73,22 +74,25 @@ public class LobbyService {
     }
 
     @Transactional
-    public Lobby saveNewLobby(CreateLobbyForm createLobbyForm) {
+    public Lobby saveNewLobby(CreateLobbyForm createLobbyForm, User owner, Game game) {
         if (createLobbyForm == null) {
             throw new RuntimeException("Lobby form is null");
         }
+
+        List<Platform> platforms = platformService.getGamePlatforms(game);
+        Platform platform = platforms.stream()
+                .filter(availablePlatform -> Objects.equals(availablePlatform.getId(), createLobbyForm.getPlatformId()))
+                .findFirst()
+                .orElseThrow(() -> new PlatformNotFoundException("Selected platform is not available for this game"));
 
         Lobby lobby = new Lobby();
         lobby.setLobbyName(createLobbyForm.getLobbyName());
         lobby.setLobbyInfo(createLobbyForm.getLobbyInfo());
         lobby.setMaxPlayers(createLobbyForm.getMaxPlayers());
-        lobby.setGame(createLobbyForm.getGame());
-        lobby.addParticipation(createLobbyForm.getParticipation());
-        Platform platform = platformService.findById(createLobbyForm.getPlatformId());
-        if (platform == null) {
-            throw new PlatformNotFoundException("Platform not found");
-        }
+        lobby.setGame(game);
         lobby.setPlatform(platform);
+        Participation participation = new Participation(owner, lobby, ParticipationRole.OWNER);
+        lobby.addParticipation(participation);
 
         return lobbyRepository.save(lobby);
     }
@@ -116,9 +120,8 @@ public class LobbyService {
         } else {
             List<Platform> platforms = platformService.getGamePlatforms(game);
             CreateLobbyForm createLobbyForm = new CreateLobbyForm();
-            createLobbyForm.setGame(game);
+            createLobbyForm.setGameName(game.getName());
             createLobbyForm.setPlatforms(platforms);
-            createLobbyForm.getParticipation().setUser(user);
             return createLobbyForm;
         }
     }
@@ -134,17 +137,23 @@ public class LobbyService {
             throw new ExistingLobbyException("You are already in an open lobby and cannot join or create another");
         }
 
-        Lobby lobby = lobbyRepository.findById(lobbyId);
-        if (lobby == null) {
+        Optional<Lobby> lobby = lobbyRepository.findById(lobbyId);
+        if (lobby.isEmpty()) {
             throw new LobbyNotFoundException("Lobby not found with id " + lobbyId);
         }
-        if (!lobby.getLobbyStatus().equals(LobbyStatus.OPEN)) {
+        if (!lobby.get().getLobbyStatus().equals(LobbyStatus.OPEN)) {
             throw new LobbyClosedException("You cannot join a closed lobby");
         }
-        Participation participation = new Participation(user, lobby, ParticipationRole.MEMBER);
-        lobby.addParticipation(participation);
 
-        return lobbyRepository.save(lobby);
+        List<Participation> activeParticipations = participationService.findAllByLobbyIdAndActiveStatus(lobbyId, true);
+
+        if (activeParticipations.size() >= lobby.get().getMaxPlayers()) {
+            throw new LobbyClosedException("The lobby is at the maximum number of players");
+        }
+        Participation participation = new Participation(user, lobby.get(), ParticipationRole.MEMBER);
+        lobby.get().addParticipation(participation);
+
+        return lobbyRepository.save(lobby.get());
     }
 
     //TODO
@@ -155,9 +164,8 @@ public class LobbyService {
     }
 
     @Transactional
-    public void removeParticipation(Lobby lobby, User user, Optional<Participation> participation) {
+    public void removeParticipation(Lobby lobby, Optional<Participation> participation) {
         participation.get().setActive(false);
-        lobby.removeParticipation(participation.get());
         lobbyRepository.save(lobby);
     }
 }

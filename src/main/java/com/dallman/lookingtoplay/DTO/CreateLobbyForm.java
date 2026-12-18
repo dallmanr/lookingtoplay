@@ -7,6 +7,7 @@ import com.dallman.lookingtoplay.participation.ParticipationRole;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,18 +23,18 @@ public class CreateLobbyForm {
     @Min(1)
     private int maxPlayers;
 
-    @NotBlank
     private Game game;
+
+    private String gameName;
 
     private List<Platform> platforms = new ArrayList<>();
 
-    private int platformId;
+    @NotNull
+    @Min(1)
+    private Integer platformId;
 
-    private Participation participation;
 
     public CreateLobbyForm() {
-        this.participation = new Participation();
-        this.participation.setParticipationRole(ParticipationRole.OWNER);
     }
 
     public String getLobbyName() {
@@ -68,6 +69,14 @@ public class CreateLobbyForm {
         this.game = game;
     }
 
+    public String getGameName() {
+        return gameName;
+    }
+
+    public void setGameName(String gameName) {
+        this.gameName = gameName;
+    }
+
     public List<Platform> getPlatforms() {
         return platforms;
     }
@@ -76,19 +85,11 @@ public class CreateLobbyForm {
         this.platforms = platforms;
     }
 
-    public int getPlatformId() {
+    public Integer getPlatformId() {
         return platformId;
     }
 
-    public void setPlatformId(int platformId) {
+    public void setPlatformId(Integer platformId) {
         this.platformId = platformId;
-    }
-
-    public Participation getParticipation() {
-        return participation;
-    }
-
-    public void setParticipation(Participation participation) {
-        this.participation = participation;
     }
 }

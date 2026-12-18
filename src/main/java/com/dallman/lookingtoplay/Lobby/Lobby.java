@@ -19,7 +19,7 @@ public class Lobby {
     @Column(name="name", nullable = false, unique = true)
     private String name;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "lobby", orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "lobby")
     private List<Participation> participations = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

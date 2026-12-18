@@ -40,4 +40,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, In
 
     @Query("select p.user from Participation p where p.lobby.id = :lobbyId and p.participationRole = :participationRole")
     List<User> findUsersByParticipationRoleForLobby(@Param("lobbyId") Integer lobbyId, @Param("participationRole") ParticipationRole participationRole);
+
+    @Query("select p from Participation p where p.lobby.id = :lobbyId and p.active = :active")
+    List<Participation> findAllByLobbyIdAndActiveStatus(@Param("lobbyId")int lobbyId, @Param("active") boolean active);
 }
