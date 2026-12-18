@@ -101,6 +101,15 @@ public class LobbyService {
        return participationService.getLobbyFromParticipationId(participationId);
     }
 
+    /**
+     * A CreateLobbyForm is used so that no Lobby is created up front.
+     * A lobby is not created or saved at this stage to avoid incomplete Lobbies from being displayed in the list of open lobbies
+     * @param user This user is the owner of the lobby that will be created
+     * @param game The game that the lobby is being created for
+     * @return CreateLobbyForm - A DTO for storing the relevant lobby information
+     * @Throws ExistingLobbyException if the given user is already an owner or a member of a lobby
+     */
+
     public CreateLobbyForm createNewLobby(User user, Game game) {
         if (!lobbyRepository.findByLobbyStatusAndUserId(user.getId(), LobbyStatus.OPEN).isEmpty()) {
             throw new ExistingLobbyException("You are already in an OPEN lobby and cannot join or create another");

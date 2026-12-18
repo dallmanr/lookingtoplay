@@ -44,6 +44,7 @@ public class Lobby {
     private Platform platform;
 
     public Lobby() {
+        this.lobbyStatus = LobbyStatus.OPEN;
     }
 
     public Lobby(Game game) {

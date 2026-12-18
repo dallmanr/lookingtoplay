@@ -30,7 +30,7 @@ public class Platform {
     @JoinTable(name="platform_game",
             joinColumns = @JoinColumn(name="platform_id"),
             inverseJoinColumns = @JoinColumn(name="game_id"))
-    private List<Game> games;
+    private List<Game> games = new ArrayList<>();
 
     public Platform() {
     }
