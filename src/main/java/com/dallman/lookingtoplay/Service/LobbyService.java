@@ -9,10 +9,8 @@ import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
 import com.dallman.lookingtoplay.repository.LobbyRepository;
-import com.dallman.lookingtoplay.repository.ParticipationRepository;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,7 +92,12 @@ public class LobbyService {
         Participation participation = new Participation(owner, lobby, ParticipationRole.OWNER);
         lobby.addParticipation(participation);
 
-        return lobbyRepository.save(lobby);
+        if (lobbyRepository.findByLobbyStatusAndUserId(owner.getId(), LobbyStatus.OPEN).isEmpty()) {
+            return lobbyRepository.save(lobby);
+        } else {
+            throw new ExistingLobbyException("You are already in an OPEN lobby. Please close that one before creating another");
+        }
+
     }
 
     public List<Lobby> findOpenLobbiesByUserId(User user, LobbyStatus lobbyStatus) {
@@ -109,21 +112,19 @@ public class LobbyService {
      * A CreateLobbyForm is used so that no Lobby is created up front.
      * A lobby is not created or saved at this stage to avoid incomplete Lobbies from being displayed in the list of open lobbies
      * @param user This user is the owner of the lobby that will be created
-     * @param game The game that the lobby is being created for
      * @return CreateLobbyForm - A DTO for storing the relevant lobby information
      * @Throws ExistingLobbyException if the given user is already an owner or a member of a lobby
      */
 
-    public CreateLobbyForm createNewLobby(User user, Game game) {
+    public CreateLobbyForm createNewLobbyForm(User user) {
         if (!lobbyRepository.findByLobbyStatusAndUserId(user.getId(), LobbyStatus.OPEN).isEmpty()) {
             throw new ExistingLobbyException("You are already in an OPEN lobby and cannot join or create another");
-        } else {
-            List<Platform> platforms = platformService.getGamePlatforms(game);
-            CreateLobbyForm createLobbyForm = new CreateLobbyForm();
-            createLobbyForm.setGameName(game.getName());
-            createLobbyForm.setPlatforms(platforms);
-            return createLobbyForm;
         }
+
+        CreateLobbyForm createLobbyForm = new CreateLobbyForm();
+
+        return  createLobbyForm;
+
     }
 
     @Transactional

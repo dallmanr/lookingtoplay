@@ -37,3 +37,4 @@ images/
 .env
 .env.*
 !.env.example
+/.junie

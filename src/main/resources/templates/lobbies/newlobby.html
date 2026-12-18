@@ -76,9 +76,9 @@
                         <fieldset class="mb-4">
                             <legend class="form-label">Platforms</legend>
 
-                            <select class="form-select" id="platformDropdownList" th:field="*{platformId}" required>
+                            <select class="form-select" id="platformId" th:field="*{platformId}" required>
                                 <option value="">Select Platform</option>
-                                <option th:each="p : ${platforms ?: createLobbyForm.platforms}"
+                                <option th:each="p : ${platforms}"
                                         th:text="${p.abbreviation}"
                                         th:value="${p.id}">
                                 </option>
@@ -86,7 +86,7 @@
                             <div class="text-danger" th:if="${#fields.hasErrors('platformId')}" th:errors="*{platformId}"></div>
 
                             <div class="text-muted"
-                                 th:if="${#lists.isEmpty(platforms ?: createLobbyForm.platforms)}">
+                                 th:if="${#lists.isEmpty(platforms)}">
                                 No platforms found
                             </div>
                         </fieldset>

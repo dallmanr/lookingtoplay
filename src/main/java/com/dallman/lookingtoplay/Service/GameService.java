@@ -2,6 +2,7 @@ package com.dallman.lookingtoplay.service;
 
 import com.dallman.lookingtoplay.dto.IgdbGame;
 import com.dallman.lookingtoplay.exception.GameAlreadyExistsException;
+import com.dallman.lookingtoplay.exception.GameNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.repository.GameRepository;
 import com.dallman.lookingtoplay.repository.PlatformRepository;
@@ -27,7 +28,7 @@ public class GameService {
     }
 
     public Game findById(Integer id) {
-        return gameRepository.findById(id).orElse(null);
+        return gameRepository.findById(id).orElseThrow(() -> new GameNotFoundException("Game with not found with id: "+ id));
     }
 
     public Optional<Game> findByPlatformId(int platformId) {
@@ -80,7 +81,7 @@ public class GameService {
         return gameRepository.save(game);
     }
 
-    public Game finmd() {
+    public Game find() {
         return null;
     }
 }

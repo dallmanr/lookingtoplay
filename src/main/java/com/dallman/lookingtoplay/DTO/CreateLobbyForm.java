@@ -23,11 +23,8 @@ public class CreateLobbyForm {
     @Min(1)
     private int maxPlayers;
 
-    private Game game;
-
     private String gameName;
 
-    private List<Platform> platforms = new ArrayList<>();
 
     @NotNull
     @Min(1)
@@ -61,13 +58,6 @@ public class CreateLobbyForm {
         this.maxPlayers = maxPlayers;
     }
 
-    public Game getGame() {
-        return game;
-    }
-
-    public void setGame(Game game) {
-        this.game = game;
-    }
 
     public String getGameName() {
         return gameName;
@@ -77,13 +67,6 @@ public class CreateLobbyForm {
         this.gameName = gameName;
     }
 
-    public List<Platform> getPlatforms() {
-        return platforms;
-    }
-
-    public void setPlatforms(List<Platform> platforms) {
-        this.platforms = platforms;
-    }
 
     public Integer getPlatformId() {
         return platformId;

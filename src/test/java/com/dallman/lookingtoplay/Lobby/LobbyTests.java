@@ -125,11 +125,11 @@ public class LobbyTests {
 
         List<User> expectedUsers = Arrays.asList(owner, playerOne, playerTwo);
 
-        CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(owner, game);
+        CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(owner);
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
-        createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
+//        createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
         createLobbyForm.setPlatformId(platforms.get(0).getId());
         Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
         assertEquals(platforms.get(0).getId(), lobby.getPlatform().getId());
@@ -167,7 +167,7 @@ public class LobbyTests {
     void rejectPlatformNotSupportedByGame() {
         User owner = userRepository.findByUsername("Owner");
         Game game = gameRepository.findByIgdbId(1);
-        CreateLobbyForm form = lobbyService.createNewLobby(owner, game);
+        CreateLobbyForm form = lobbyService.createNewLobbyForm(owner);
         form.setLobbyName("Invalid platform lobby");
         form.setLobbyInfo("Lobby info");
         form.setMaxPlayers(5);
@@ -184,19 +184,43 @@ public class LobbyTests {
         Game game = gameService.findAll().get(0);
         List<Platform> platforms = platformRepository.findAll();
 
-        CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(owner, game);
+        CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(owner);
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
-        createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
+//        createLobbyForm.setPlatforms(new ArrayList<>(List.of(new Platform(1, "PC", "PC"))));
         createLobbyForm.setPlatformId(platforms.get(0).getId());
         Lobby lobby = lobbyService.saveNewLobby(createLobbyForm, owner, game);
 
-        assertThrows(ExistingLobbyException.class, () -> lobbyService.createNewLobby(owner, game));
+        assertThrows(ExistingLobbyException.class, () -> lobbyService.createNewLobbyForm(owner));
 
         List<Lobby> lobbies = lobbyService.findAll();
         assertEquals(1, lobbies.size(), "Shouldn't be able to save a new lobby as already in one");
         assertEquals(createLobbyForm.getLobbyName(), lobbies.getFirst().getLobbyName(), "My first lobby should be in the list lobbies");
+    }
+
+    @Test
+    @DisplayName("Cannot create a second open lobby by submitting directly")
+    void cannotSaveSecondOpenLobbyDirectly() {
+        User owner = userRepository.findByUsername("Owner");
+        Game game = gameRepository.findByIgdbId(1);
+        Integer platformId = platformRepository.findAll().getFirst().getId();
+
+        CreateLobbyForm firstForm = lobbyService.createNewLobbyForm(owner);
+        firstForm.setLobbyName("First lobby");
+        firstForm.setLobbyInfo("Lobby info");
+        firstForm.setMaxPlayers(5);
+        firstForm.setPlatformId(platformId);
+        lobbyService.saveNewLobby(firstForm, owner, game);
+
+        CreateLobbyForm secondForm = new CreateLobbyForm();
+        secondForm.setLobbyName("Second lobby");
+        secondForm.setLobbyInfo("Lobby info");
+        secondForm.setMaxPlayers(5);
+        secondForm.setPlatformId(platformId);
+
+        assertThrows(ExistingLobbyException.class, () -> lobbyService.saveNewLobby(secondForm, owner, game));
+        assertEquals(1, lobbyRepository.findAll().size());
     }
 
     /*
@@ -224,12 +248,12 @@ public class LobbyTests {
         List<Platform> platforms = platformRepository.findAll();
 
         //UserOne creates the lobby
-        CreateLobbyForm createLobbyFormOne = lobbyService.createNewLobby(userOne, game);
+        CreateLobbyForm createLobbyFormOne = lobbyService.createNewLobbyForm(userOne);
 
         createLobbyFormOne.setLobbyName("User one lobby");
         createLobbyFormOne.setLobbyInfo("My first lobby info");
         createLobbyFormOne.setMaxPlayers(5);
-        createLobbyFormOne.setPlatforms(platforms);
+//        createLobbyFormOne.setPlatforms(platforms);
         createLobbyFormOne.setPlatformId(platforms.get(0).getId());
         Lobby lobby = lobbyService.saveNewLobby(createLobbyFormOne, userOne, game);
 
@@ -237,11 +261,11 @@ public class LobbyTests {
         lobbyService.joinLobby(lobby.getId(), userTwo.getId());
 
         //User three creates a new loby
-        CreateLobbyForm createLobbyFormTwo = lobbyService.createNewLobby(userThree, game);
+        CreateLobbyForm createLobbyFormTwo = lobbyService.createNewLobbyForm(userThree);
         createLobbyFormTwo.setLobbyName("User three lobby");
         createLobbyFormTwo.setLobbyInfo("My first lobby info");
         createLobbyFormTwo.setMaxPlayers(5);
-        createLobbyFormTwo.setPlatforms(platforms);
+//        createLobbyFormTwo.setPlatforms(platforms);
         createLobbyFormTwo.setPlatformId(platforms.get(0).getId());
         Lobby lobbyTwo = lobbyService.saveNewLobby(createLobbyFormTwo, userThree, game);
 
@@ -266,7 +290,7 @@ public class LobbyTests {
         //Get a user to create a lobby
         User userOne = userRepository.findAll().getFirst();
 
-        CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(userOne, game);
+        CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(userOne);
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
@@ -313,7 +337,7 @@ public class LobbyTests {
 
         User owner = userService.findByUsername("Owner");
 
-        CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(owner, game);
+        CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(owner);
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);
@@ -362,7 +386,7 @@ public class LobbyTests {
         User playerTwo = userService.findByUsername("playerTwo");
 
 
-        CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(owner, game);
+        CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(owner);
         createLobbyForm.setLobbyName("My first lobby");
         createLobbyForm.setLobbyInfo("My first lobby info");
         createLobbyForm.setMaxPlayers(5);

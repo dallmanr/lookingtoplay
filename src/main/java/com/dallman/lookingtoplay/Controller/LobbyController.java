@@ -91,9 +91,10 @@ public class LobbyController {
         User user = getUserFromSession(userDetails);
         Game game = gameService.findById(gameid);
         if (game != null && user != null) {
-            CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(user, game);
+            CreateLobbyForm createLobbyForm = lobbyService.createNewLobbyForm(user);
             model.addAttribute("createLobbyForm", createLobbyForm);
             model.addAttribute("game", game);
+            model.addAttribute("platforms", platformService.getGamePlatforms(game));
             return "/lobbies/newlobby";
         } else {
             model.addAttribute("error", new ExistingLobbyException("You are already in a lobby"));
