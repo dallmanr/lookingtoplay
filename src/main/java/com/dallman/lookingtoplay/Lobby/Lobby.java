@@ -111,6 +111,10 @@ public class Lobby {
         return this.participations;
     }
 
+    public void setParticipations(List<Participation> participations) {
+        this.participations = participations;
+    }
+
     public Platform getPlatform() {
         return platform;
     }
@@ -125,6 +129,13 @@ public class Lobby {
             participation.setLobby(this);
         } else {
             throw new IllegalArgumentException("You are already a part of this lobby");
+        }
+    }
+
+    public void removeParticipation(Participation participation) {
+        if (this.participations.contains(participation)) {
+            this.participations.remove(participation);
+            participation.setLobby(null);
         }
     }
 

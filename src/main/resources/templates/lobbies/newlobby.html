@@ -77,11 +77,11 @@
                         <fieldset class="mb-4">
                             <legend class="form-label">Platforms</legend>
 
-                            <select class="form-select" id="platformDropdownList">
+                            <select class="form-select" th:field="*{platformId]}" required id="platformDropdownList">
                                 <option value="">Select Platform</option>
                                 <option th:each="p : ${createLobbyForm.platforms}"
                                         th:text="${p.abbreviation}"
-                                        th:value="${p.abbreviation}">
+                                        th:value="${p.id}">
                                 </option>
                             </select>
 

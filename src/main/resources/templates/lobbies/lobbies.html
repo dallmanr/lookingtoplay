@@ -29,7 +29,7 @@
         </button>
         <ul aria-labelledby="profileDropdown"
             class="dropdown-menu dropdown-menu-end shadow">
-            <li><h6 class="dropdown-header" th:text="${session.user.username ?: 'User Name'}">User</h6></li>
+            <li><h6 class="dropdown-header" th:text="${session.user?.username ?: 'User Name'}">User</h6></li>
             <li>
                 <hr class="dropdown-divider">
             </li>
@@ -47,7 +47,7 @@
                 <hr class="dropdown-divider">
             </li>
             <li>
-                <a class="dropdown-item" th:href="@{/lobbies/lobbies}">
+                <a class="dropdown-item" th:href="@{/lobbies/openlobbies}">
                     <i class="bi bi-person me-2"></i>Lobbies
                 </a>
             </li>

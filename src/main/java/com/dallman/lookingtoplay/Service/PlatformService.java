@@ -93,6 +93,10 @@ public class PlatformService {
         }
     }
 
+    public Platform findById(Integer platformId) {
+        return platformRepository.findById(platformId).orElse(null);
+    }
+
     public List<Platform> getGamePlatforms(Game game) {
         return platformRepository.getGamePlatforms(game.getId());
     }

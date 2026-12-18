@@ -2,7 +2,9 @@ package com.dallman.lookingtoplay.controller;
 
 import com.dallman.lookingtoplay.dto.CreateLobbyForm;
 import com.dallman.lookingtoplay.dto.LobbyView;
+import com.dallman.lookingtoplay.exception.ExistingLobbyException;
 import com.dallman.lookingtoplay.exception.GameNotFoundException;
+import com.dallman.lookingtoplay.exception.LobbyNotFoundException;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.lobby.Lobby;
@@ -16,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,10 +40,12 @@ public class LobbyController {
     private final ParticipationService participationService;
 
     /*
-        * TODO - Add merge/update lobby method
-        * TODO - Leave lobby method
-        * TODO - Fix form submission to get just the selected platform for the given lobby in saveLobby()
-        * TODO - Delete lobby method
+        *   TODO - Add merge/update lobby method
+        *   TODO - Leave lobby method
+        *   TODO - Fix form submission to get just the selected platform for the given lobby in saveLobby()
+        *   TODO - Delete lobby method
+        *   TODO - Fix ability to join lobby multiple times/multiple participations
+        *
      */
 
     @Autowired
@@ -54,7 +57,7 @@ public class LobbyController {
         this.participationService = participationService;
     }
 
-    @GetMapping("/lobbies")
+    @GetMapping("/openlobbies")
     public String viewOpenLobbies(Model model) {
         List<Lobby> openLobbies = lobbyService.findByLobbyStatus(LobbyStatus.OPEN);
 
@@ -82,32 +85,23 @@ public class LobbyController {
         }
     }
 
-    @GetMapping("/createlobby")
+    @GetMapping("/createlobby/{gameid}")
     public String createLobby(@PathVariable int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = getUserFromSession(userDetails);
-        List<Lobby> lobbies = lobbyService.findOpenLobbiesByUserId(user, LobbyStatus.OPEN);
-        if (!lobbies.isEmpty()) {
-            model.addAttribute("error", new RuntimeException("You are already in an active lobby and cannot be in another"));
-            return "error";
-        }
-
         Game game = gameService.findById(gameid);
-        if (game == null) {
-            model.addAttribute("error", new GameNotFoundException("Game with id " + gameid + " not found"));
+        if (game != null && user != null) {
+            CreateLobbyForm createLobbyForm = lobbyService.createNewLobby(user, game);
+            model.addAttribute("createLobbyForm", createLobbyForm);
+            model.addAttribute("game", game);
+            return "/lobbies/newlobby";
+        } else {
+            model.addAttribute("error", new ExistingLobbyException("You are already in a lobby"));
             return "error";
         }
-
-        List<Platform> platforms = platformService.getGamePlatforms(game);
-        CreateLobbyForm createLobbyForm = new CreateLobbyForm();
-        createLobbyForm.setPlatforms(platforms);
-        model.addAttribute("createLobbyForm", createLobbyForm);
-        model.addAttribute("game", game);
-
-        return "/lobbies/newlobby";
     }
 
     @PostMapping("/savelobby")
-    public String saveLobby(@Valid @ModelAttribute CreateLobbyForm form, @RequestParam int gameId,
+    public String saveNewLobby(@Valid @ModelAttribute CreateLobbyForm form, @RequestParam int gameId,
                             @AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = getUserFromSession(userDetails);
         Game game = gameService.findById(gameId);
@@ -135,14 +129,11 @@ public class LobbyController {
 
     @PostMapping("/joinlobby/{id}")
     public String joinLobby(@PathVariable int id, @AuthenticationPrincipal UserDetails userDetails) {
-        Lobby lobby = lobbyService.findById(id);
+        User user = getUserFromSession(userDetails);
+        Lobby lobby = lobbyService.joinLobby(id, user.getId());
         if (lobby == null) {
             return "error";
         } else {
-            User user = getUserFromSession(userDetails);
-            Participation member = new Participation(user, lobby, ParticipationRole.MEMBER);
-            lobby.addParticipation(member);
-            lobbyService.saveLobby(lobby);
             return "redirect:/lobbies/viewlobby/" + lobby.getId();
         }
     }
@@ -168,7 +159,6 @@ public class LobbyController {
     }
 
     @PostMapping("/removeparticipation/{pid}/{lid}")
-    @Transactional
     public String removeParticipationFromLobby(@PathVariable("pid") int pid, @PathVariable("lid") int lid) {
         // Get the lobby by id/model(?)
         // Find the participation by id
@@ -178,12 +168,20 @@ public class LobbyController {
         return "redirect:/lobbies/edit/" + lid;
     }
 
-    @PostMapping
-    @Transactional
-    public String leaveLobby(@PathVariable("id") int id, Model model) {
+    @PostMapping("/leavelobby/{id}")
+    public String leaveLobby(@PathVariable("id") int id, @AuthenticationPrincipal UserDetails userDetails) {
+        User user = getUserFromSession(userDetails);
+        Lobby lobby = lobbyService.findById(id);
+        if (lobby != null && user != null) {
+            Optional<Participation> participation = participationService.getParticipationByLobbyIdAndUserId(user.getId(), lobby.getId());
+            if (participation.isPresent()) {
+                lobbyService.removeParticipation(lobby, user, participation);
+            } else {
+                throw new RuntimeException("Participation for lobby " + lobby.getId() + " not found");
+            }
+        } else throw new LobbyNotFoundException("Lobby with id " + id + " not found");
 
-
-        return "redirect:lobbies/";
+        return "redirect:/lobbies/openlobbies";
     }
 
     @GetMapping("/viewparticipation/{id}")

@@ -1,8 +1,10 @@
 package com.dallman.lookingtoplay.dto;
 
+import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
+import com.dallman.lookingtoplay.user.User;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
@@ -20,7 +22,12 @@ public class CreateLobbyForm {
     @Min(1)
     private int maxPlayers;
 
+    @NotBlank
+    private Game game;
+
     private List<Platform> platforms = new ArrayList<>();
+
+    private int platformId;
 
     private Participation participation;
 
@@ -53,12 +60,28 @@ public class CreateLobbyForm {
         this.maxPlayers = maxPlayers;
     }
 
+    public Game getGame() {
+        return game;
+    }
+
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
     public List<Platform> getPlatforms() {
         return platforms;
     }
 
     public void setPlatforms(List<Platform> platforms) {
         this.platforms = platforms;
+    }
+
+    public int getPlatformId() {
+        return platformId;
+    }
+
+    public void setPlatformId(int platformId) {
+        this.platformId = platformId;
     }
 
     public Participation getParticipation() {
