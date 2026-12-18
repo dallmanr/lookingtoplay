@@ -29,9 +29,15 @@ public class GameControllerExceptionHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
     public String handleGameAlreadyExistsException(GameAlreadyExistsException exc, Model model) {
-        model.addAttribute("error", exc.getMessage());
+        GameErrorResponse error = new GameErrorResponse();
 
-        return "/games/addnewgame";
+        error.setHttpStatus(HttpStatus.NOT_FOUND.value());
+        error.setMessage(exc.getMessage());
+        error.setTimestamp(System.currentTimeMillis());
+
+        model.addAttribute("errorResponse", error);
+        return "error";
     }
 }

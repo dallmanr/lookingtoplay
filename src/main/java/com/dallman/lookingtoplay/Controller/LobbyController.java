@@ -58,6 +58,10 @@ public class LobbyController {
         this.participationService = participationService;
     }
 
+//    TODO
+//    Use of QueryParam to limit results/pagination?
+//    LobbyView is a DTO, so remove instance variables that refer to persistent objects, e.g. game, owner, and store the values only
+//    Add sorting
     @GetMapping("/openlobbies")
     public String viewOpenLobbies(Model model) {
         List<Lobby> openLobbies = lobbyService.findByLobbyStatus(LobbyStatus.OPEN);
@@ -71,12 +75,11 @@ public class LobbyController {
                 lobbyView.setOwner(ownerParticipation);
                 lobbyView.setOwnerRating(5);
                 lobbyView.setGame(lobby.getGame());
-                lobbyView.setParticipationMembers(participationService.findUsersByParticipationRoleForLobby(lobby.getId(), ParticipationRole.MEMBER));
                 lobbyView.setLobbyName(lobby.getLobbyName());
                 lobbyView.setLobbyStatus(lobby.getLobbyStatus());
                 lobbyView.setMaxPlayers(lobby.getMaxPlayers());
                 lobbyView.setLobbyDescription(lobby.getLobbyInfo());
-                lobbyView.setPlatform(new Platform(6, "PC", "PC"));
+                lobbyView.setPlatform(lobby.getPlatform());
                 lobbyViews.add(lobbyView);
             }
             model.addAttribute("lobbyViews", lobbyViews);
