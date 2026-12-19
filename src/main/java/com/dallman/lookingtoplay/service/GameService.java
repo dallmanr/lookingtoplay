@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+/** Coordinates retrieval and persistence of locally maintained catalogue records. */
 @Service
 public class GameService {
 
@@ -27,19 +28,23 @@ public class GameService {
         this.platformService = platformService;
     }
 
+    /** Resolves a stored entry or raises the domain signal used when it is absent. */
     public Game findById(Integer id) {
         return gameRepository.findById(id).orElseThrow(() -> new GameNotFoundException("Game with not found with id: "+ id));
     }
 
+    /** Locates a catalogue entry associated with a local system identifier. */
     public Optional<Game> findByPlatformId(int platformId) {
         return gameRepository.findByPlatforms(platformId);
     }
 
+    /** Supports partial, case-insensitive matching for catalogue selection. */
     public Optional<List<Game>> findByName(String name) {
         Optional<List<Game>> games = gameRepository.findByNameContainingIgnoreCase(name);
         return games;
     }
 
+    /** Supplies all locally available entries for browse views. */
     public List<Game> findAll() {
         List<Game> games = gameRepository.findAll();
         return games;
@@ -60,6 +65,7 @@ public class GameService {
         }
     }
 
+    /** Imports selected external metadata, resolves its systems, and rejects duplicate source identifiers. */
     @Transactional
     public Game save(IgdbGame igdbGame, List<Integer> platformIds) {
         if (gameRepository.findByIgdbId(igdbGame.id()) != null) {

@@ -6,10 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-/*
- * findBy... Spring will automatically determine what to find by so long as the method signature is findBy... This is a derived query
- * Appending additional information to the query can be achieved with the use of And...
- * */
+/** Defines database lookups used to find catalogue entries by source key, title, or supported system. */
 public interface GameRepository extends JpaRepository<Game, Integer> {
 
     Optional<List<Game>> findByNameIgnoreCase(String name);

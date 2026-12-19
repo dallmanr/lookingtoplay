@@ -419,7 +419,7 @@ public class LobbyTests {
     User createNewUser() {
         User playerThree = new User("playerThree", "Player", "Three", "playerthree@email.com", new BCryptPasswordEncoder().encode("test123!"), true);
         Authority authorityPlayerThree = new Authority(playerThree, "USER");
-        playerThree.setAuthorities(Arrays.asList(authorityPlayerThree));
+        playerThree.setAuthorities(List.of(authorityPlayerThree));
         return playerThree;
     }
 

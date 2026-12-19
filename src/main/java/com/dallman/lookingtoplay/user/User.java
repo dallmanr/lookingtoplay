@@ -1,14 +1,12 @@
 package com.dallman.lookingtoplay.user;
 
 import com.dallman.lookingtoplay.authority.Authority;
-import com.dallman.lookingtoplay.lobby.Lobby;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 
+/** Stores a registered identity, its login credentials, and permissions used by the security layer. */
 @Entity
 @Table(name="users")
 public class User {

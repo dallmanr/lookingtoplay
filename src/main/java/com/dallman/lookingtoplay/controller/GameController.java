@@ -13,19 +13,19 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Translates browser interactions with the title catalogue into views and persistence actions. */
 @Controller
 @RequestMapping("/games")
 public class GameController {
 
-    private GameService gameService;
-    private PlatformService platformService;
-    private IgdbGamesClient igdbGamesClient;
-    private IgdbPlatformsClient igdbPlatformsClient;
+    private final GameService gameService;
+    private final PlatformService platformService;
+    private final IgdbGamesClient igdbGamesClient;
+    private final IgdbPlatformsClient igdbPlatformsClient;
 
     @Autowired
     public GameController(GameService gameService, PlatformService platformService,
@@ -37,7 +37,7 @@ public class GameController {
     }
 
 
-    // The landing page - Show all current games in our database
+    /** Populates the landing view with entries currently available in the local catalogue. */
     @RequestMapping("/")
     public String index(Model model) {
         List<Game> games = gameService.findAll();
@@ -45,7 +45,7 @@ public class GameController {
         return "index";
     }
 
-    // Search our games database for a game with the given name
+    /** Supplies locally stored matches to the results view. */
     @GetMapping("/search")
     public String search(Model model, @RequestParam(name="name") String name) {
         Optional<List<Game>> games = gameService.findByName(name);
@@ -57,7 +57,7 @@ public class GameController {
         return "/games/searchgame";
     }
 
-    // When search does not return a game, the user can then search IGDB for the game(s) by that name
+    /** Retrieves external catalogue candidates when the local collection is insufficient. */
     @GetMapping("/addnewgame")
     public String searchForNewGame(@RequestParam(name="name") String name, Model model) {
         List<IgdbGame> response = igdbGamesClient.searchGameName(name);
@@ -67,7 +67,7 @@ public class GameController {
         return "/games/addnewgame";
     }
 
-    // When a user has searched IGDB for a Game to add, they can view the details of it before it gets saved
+    /** Prepares a confirmation view with selected external metadata and supported systems. */
     @GetMapping("/newgamedetails")
     public String newGameDetails(@RequestParam(name="id") int id, Model model) {
         IgdbGame igdbGame = igdbGamesClient.findById(id);
@@ -81,7 +81,7 @@ public class GameController {
         return "/games/newgamedetails";
     }
 
-    // For viewing details of already existing games in our database
+    /** Builds the detail page for a stored entry, or routes missing records to the error view. */
     @GetMapping("/viewgamedetails")
     public String viewGameDetails(@RequestParam("id")int id, Model model) {
         Game game = gameService.findById(id);
@@ -97,8 +97,7 @@ public class GameController {
         }
     }
 
-    // This is for saving the Igdb Game to our database. We map the fields the necessary fields and create the relevant platforms,
-    // so long as they do not already exist!
+    /** Persists selected external metadata and directs the browser to the new entry's detail page. */
     @PostMapping("/savegame")
     public String saveNewGame(@ModelAttribute IgdbGame igdbGame, @RequestParam(name="platformIds", required=false) List<Integer> platformIds, Model model) {
         Game game = gameService.save(igdbGame,  platformIds);

@@ -9,16 +9,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
+/** Defines authentication, credential encoding, and route-level access rules. */
 @Configuration
 public class SecurityConfig {
 
     //bcrypt bean definition
+    /** Supplies the one-way encoder used to protect submitted credentials. */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     //authenticationProvider bean definition
+    /** Connects account lookup with the encoder used during sign-in checks. */
     @Bean
     public DaoAuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, BCryptPasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
@@ -26,6 +29,7 @@ public class SecurityConfig {
         return provider;
     }
 
+    /** Builds the request policy and browser-based authentication flow. */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, AuthenticationSuccessHandler
             customAuthenticationSuccessHandler) throws Exception {

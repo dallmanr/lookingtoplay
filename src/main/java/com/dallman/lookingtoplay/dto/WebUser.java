@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 
+/** Captures and validates identity details received during sign-up before account creation. */
 public class WebUser {
 
     @NotNull(message="is required. Minimum length of 3 characters.")

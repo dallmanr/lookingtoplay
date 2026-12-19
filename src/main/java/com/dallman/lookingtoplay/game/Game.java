@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/** A persisted catalogue title with provider metadata and associations to available devices and hosted sessions. */
 @Entity
 @Table(name="games")
 public class Game {
@@ -185,6 +186,7 @@ public class Game {
         return platforms;
     }
 
+    /** Links this title to a supported device while keeping the reverse association aligned. */
     public void addPlatform(Platform platform) {
         getPlatforms().add(platform);
 
@@ -193,11 +195,10 @@ public class Game {
         }
     }
 
+    /** Removes the device link from both sides of the relationship. */
     public void removePlatform(Platform platform) {
         getPlatforms().remove(platform);
-        if (platform.getGames().contains(this)) {
-            platform.getGames().remove(this);
-        }
+        platform.getGames().remove(this);
     }
 
     public void setPlatforms(List<Platform> platforms) {
@@ -210,6 +211,7 @@ public class Game {
         }
     }
 
+    /** Returns the associated device with the given local key, or {@code null} when none matches. */
     public Platform findPlatformById(int id) {
         return this.getPlatforms().stream()
                 .filter(p -> p.getId() == id)

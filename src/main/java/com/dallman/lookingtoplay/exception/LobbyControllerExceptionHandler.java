@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+/** Maps session workflow failures to appropriate HTTP status codes and error-view data. */
 @ControllerAdvice
 public class LobbyControllerExceptionHandler {
 
+    /** Reports an attempted second active membership as a conflict. */
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public String handleExceptionExistingLobbyException(ExistingLobbyException e, Model model) {
@@ -21,6 +23,7 @@ public class LobbyControllerExceptionHandler {
         return "error";
     }
 
+    /** Reports an unknown session identifier as a not-found response. */
     @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleLobbyNotFoundException(LobbyNotFoundException e, Model model) {
@@ -33,6 +36,7 @@ public class LobbyControllerExceptionHandler {
         return "error";
     }
 
+    /** Reports a session that cannot accept participation as a conflict. */
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public String handleLobbyClosedException(LobbyClosedException e, Model model) {

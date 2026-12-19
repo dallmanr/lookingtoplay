@@ -1,5 +1,6 @@
 package com.dallman.lookingtoplay.exception;
 
+/** Carries diagnostic details from session workflows to the rendered error page. */
 public class LobbyErrorResponse {
     private int httpStatus;
     private String message;

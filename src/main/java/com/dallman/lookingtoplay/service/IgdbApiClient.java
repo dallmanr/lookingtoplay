@@ -10,6 +10,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
+/** Centralizes authenticated HTTP communication with the external game-data provider. */
 @Service
 public class IgdbApiClient {
 
@@ -23,6 +24,7 @@ public class IgdbApiClient {
         this.igdbOAuthClient = igdbOAuthClient;
     }
 
+    /** Sends a provider query and converts its response into the requested list shape. */
     public <T> List<T> post(String endPoint, String bodyParams, ParameterizedTypeReference<List<T>> responseType) {
 
         String token = igdbOAuthClient.getAccessToken();

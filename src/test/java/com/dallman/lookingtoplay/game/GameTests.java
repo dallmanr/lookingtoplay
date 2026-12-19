@@ -94,7 +94,7 @@ public class GameTests {
         assertEquals(3, gameRepository.count());
         Optional<List<Game>> findByName = gameRepository.findByNameIgnoreCase(duplicateGame.name());
 
-        assertTrue(gameRepository.findByNameIgnoreCase(duplicateGame.name()).get().size() == 1, "Game with IGDB ID 1 should only exist once");
+        assertEquals(1, gameRepository.findByNameIgnoreCase(duplicateGame.name()).get().size(), "Game with IGDB ID 1 should only exist once");
     }
 
     @Test

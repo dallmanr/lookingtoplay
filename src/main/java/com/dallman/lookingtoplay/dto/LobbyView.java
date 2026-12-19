@@ -8,6 +8,7 @@ import com.dallman.lookingtoplay.user.User;
 import java.time.Instant;
 import java.util.List;
 
+/** Bundles the details required to render one session in the browse interface. */
 public class LobbyView {
 
     private Game game;

@@ -1,17 +1,10 @@
 package com.dallman.lookingtoplay.dto;
 
-import com.dallman.lookingtoplay.game.Game;
-import com.dallman.lookingtoplay.game.Platform;
-import com.dallman.lookingtoplay.participation.Participation;
-import com.dallman.lookingtoplay.participation.ParticipationRole;
-import com.dallman.lookingtoplay.user.User;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/** Carries validated browser input needed to propose a playable session. */
 public class CreateLobbyForm {
 
     @NotBlank

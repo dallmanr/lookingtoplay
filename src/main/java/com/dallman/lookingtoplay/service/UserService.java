@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/** Applies account-specific normalization and credential protection before persistence. */
 @Service
 public class UserService  {
 
@@ -28,6 +29,7 @@ public class UserService  {
     }
 
 
+    /** Converts validated enrollment data into a persisted account with its default permission. */
     public User save(WebUser theWebUser) {
         User user = new User();
 

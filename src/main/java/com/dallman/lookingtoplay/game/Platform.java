@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Stores a playable device identity and the catalogue entries supported on it. */
 @Entity
 @Table(name="platforms")
 public class Platform {
@@ -97,6 +98,7 @@ public class Platform {
         this.games = games;
     }
 
+    /** Establishes a two-way link unless this title is already associated. */
     public void addGame(Game game) {
         if (!games.contains(game)) {
             games.add(game);

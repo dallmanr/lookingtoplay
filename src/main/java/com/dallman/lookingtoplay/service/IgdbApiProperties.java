@@ -3,6 +3,7 @@ package com.dallman.lookingtoplay.service;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 
+/** Binds endpoint and client settings used to contact the external catalogue service. */
 @ConfigurationProperties(prefix="igdb.api")
 public class IgdbApiProperties {
 

@@ -2,7 +2,6 @@ package com.dallman.lookingtoplay.security;
 
 import com.dallman.lookingtoplay.repository.UserRepository;
 import com.dallman.lookingtoplay.user.User;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -10,13 +9,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.logging.Logger;
 
+/** Adapts persisted account data to the framework's authentication contract. */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private Logger logger = Logger.getLogger(getClass().getName());
+    private final Logger logger = Logger.getLogger(getClass().getName());
 
     private final UserRepository userRepository;
 
@@ -27,6 +26,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** Resolves a sign-in name and exposes its stored permissions to the security framework. */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User appUser = userRepository.findByUsername(username);
@@ -44,6 +44,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .build();
     }
 
+    /** Produces the same authentication view for code that starts with a local account key. */
     public UserDetails loadUserById(int id) throws UsernameNotFoundException {
         User appUser = userRepository.findById(id);
         if (appUser == null) {

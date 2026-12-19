@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
+/** Reconciles supported-system metadata from the external catalogue with local records. */
 @Service
 public class PlatformService {
 
@@ -23,6 +24,7 @@ public class PlatformService {
         this.igdbPlatformsClient = igdbPlatformsClient;
     }
 
+    /** Reuses known external identifiers and persists descriptors for any missing systems. */
     @Transactional
     public List<Platform> findOrCreateByIgdbIds(List<Integer> igdbIds) {
         if (igdbIds == null || igdbIds.isEmpty()) {
@@ -52,6 +54,7 @@ public class PlatformService {
         return result;
     }
 
+    /** Registers a previously unseen descriptor; an existing external identifier is treated as a conflict. */
     @Transactional
     public Platform findOrCreateByPlatformIgdbId(Platform platform) throws EntityNotFoundException {
         Optional<Platform> tempPlatform = platformRepository.findById(platform.getIgdbPlatformId());
@@ -76,6 +79,7 @@ public class PlatformService {
     }
 
 
+    /** Updates both sides of the association while avoiding duplicate membership links. */
     public void addGameToPlatform(Platform platform, Game game)  {
         // Check the platform exists
         Optional<Platform> verifyPlatform = Optional.of(platformRepository.findByIgdbPlatformId(platform.getIgdbPlatformId())
@@ -97,6 +101,7 @@ public class PlatformService {
         return platformRepository.findById(platformId).orElse(null);
     }
 
+    /** Supplies the systems available for a particular catalogue entry. */
     public List<Platform> getGamePlatforms(Game game) {
         return platformRepository.getGamePlatforms(game.getId());
     }

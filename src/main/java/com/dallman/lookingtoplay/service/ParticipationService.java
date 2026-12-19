@@ -4,16 +4,15 @@ import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.lobby.LobbyStatus;
 import com.dallman.lookingtoplay.participation.Participation;
 import com.dallman.lookingtoplay.participation.ParticipationRole;
-import com.dallman.lookingtoplay.repository.LobbyRepository;
 import com.dallman.lookingtoplay.repository.ParticipationRepository;
 import com.dallman.lookingtoplay.user.User;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
+/** Provides access to membership records and the people and sessions connected through them. */
 @Service
 public class ParticipationService {
     /*
@@ -29,8 +28,8 @@ public class ParticipationService {
     }
 
     @Transactional
-    public Participation save(Participation participation) {
-        return participationRepository.save(participation);
+    public void save(Participation participation) {
+        participationRepository.save(participation);
     }
     
     public Optional<Participation> findById(Integer id) {

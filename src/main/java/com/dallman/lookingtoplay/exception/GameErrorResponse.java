@@ -1,6 +1,7 @@
 package com.dallman.lookingtoplay.exception;
 
 
+/** Carries diagnostic details from catalogue workflows to the rendered error page. */
 public class GameErrorResponse {
 
     private int httpStatus;

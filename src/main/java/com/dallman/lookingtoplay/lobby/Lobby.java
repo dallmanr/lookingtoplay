@@ -3,11 +3,11 @@ package com.dallman.lookingtoplay.lobby;
 import com.dallman.lookingtoplay.game.Game;
 import com.dallman.lookingtoplay.game.Platform;
 import com.dallman.lookingtoplay.participation.Participation;
-import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.*;
 
 import java.util.*;
 
+/** Represents a multiplayer session, including its selected title, capacity, state, and participants. */
 @Entity
 @Table(name="lobbies")
 public class Lobby {
@@ -124,6 +124,7 @@ public class Lobby {
         this.platform = platform;
     }
 
+    /** Attaches a membership record and synchronizes its owning reference. */
     public void addParticipation(Participation participation) {
         if (!this.participations.contains(participation)) {
             this.participations.add(participation);
@@ -133,6 +134,7 @@ public class Lobby {
         }
     }
 
+    /** Detaches a membership record and clears its owning reference when present. */
     public void removeParticipation(Participation participation) {
         if (this.participations.contains(participation)) {
             this.participations.remove(participation);
@@ -140,6 +142,7 @@ public class Lobby {
         }
     }
 
+    /** Finds the membership with the requested local key, returning {@code null} when absent. */
     public Participation findParticipationById(int id) {
         return this.participations.stream().filter(p -> p.getId() == id).findFirst().orElse(null);
     }

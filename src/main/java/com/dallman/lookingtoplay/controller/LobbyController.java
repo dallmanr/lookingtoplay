@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Coordinates browser workflows for discovering sessions and managing membership. */
 @Controller
 @RequestMapping("/lobbies")
 public class LobbyController {
@@ -62,6 +63,7 @@ public class LobbyController {
 //    Use of QueryParam to limit results/pagination?
 //    LobbyView is a DTO, so remove instance variables that refer to persistent objects, e.g. game, owner, and store the values only
 //    Add sorting
+    /** Assembles a browseable summary of sessions that are accepting participants. */
     @GetMapping("/openlobbies")
     public String viewOpenLobbies(Model model) {
         List<Lobby> openLobbies = lobbyService.findByLobbyStatus(LobbyStatus.OPEN);
@@ -89,6 +91,7 @@ public class LobbyController {
         }
     }
 
+    /** Prepares a creation form using the chosen title, its supported systems, and the signed-in person. */
     @GetMapping("/createlobby/{gameid}")
     public String createLobby(@PathVariable int gameid, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = getUserFromSession(userDetails);
@@ -105,6 +108,7 @@ public class LobbyController {
         }
     }
 
+    /** Validates submitted session details, persists them, or restores the form with validation feedback. */
     @PostMapping("/savelobby/{gameId}")
     public String saveNewLobby(@PathVariable int gameId, @Valid @ModelAttribute("createLobbyForm") CreateLobbyForm form,
                             BindingResult bindingResult, @AuthenticationPrincipal UserDetails userDetails, Model model) {
@@ -129,6 +133,7 @@ public class LobbyController {
 
     }
 
+    /** Adds the signed-in person to a selected session and directs them to its detail page. */
     @PostMapping("/joinlobby/{id}")
     public String joinLobby(@PathVariable int id, @AuthenticationPrincipal UserDetails userDetails) {
         User user = getUserFromSession(userDetails);
@@ -142,6 +147,7 @@ public class LobbyController {
 
     //TODO edit should be restricted to owner
     //edit lobby needs list of platforms for the given game
+    /** Gathers session, host, and membership data required by the detail view. */
     @GetMapping("/viewlobby/{id}")
     public String viewLobby(@PathVariable("id")int id, Model model) {
         Optional<Lobby> lobby = lobbyService.findById(id);
@@ -170,6 +176,7 @@ public class LobbyController {
         return "redirect:/lobbies/edit/" + lid;
     }
 
+    /** Deactivates the signed-in person's membership and returns to the session directory. */
     @PostMapping("/leavelobby/{id}")
     public String leaveLobby(@PathVariable("id") int id, @AuthenticationPrincipal UserDetails userDetails) {
         User user = getUserFromSession(userDetails);

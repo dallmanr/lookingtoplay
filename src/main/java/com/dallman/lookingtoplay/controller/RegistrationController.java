@@ -16,15 +16,16 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.logging.Logger;
 
+/** Manages the browser-side enrollment flow and reports validation or uniqueness failures. */
 @Controller
 @RequestMapping("/register")
 public class RegistrationController {
 
-    private Logger logger = Logger.getLogger(getClass().getName());
+    private final Logger logger = Logger.getLogger(getClass().getName());
 
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    private UserService userService;
+    private final UserService userService;
 
 
     @Autowired
@@ -33,6 +34,7 @@ public class RegistrationController {
         this.userService = userService;
     }
 
+    /** Normalizes submitted text before validation, treating whitespace-only values as absent. */
     @InitBinder
     public void initBinder(WebDataBinder dataBinder) {
 
@@ -41,6 +43,7 @@ public class RegistrationController {
         dataBinder.registerCustomEditor(String.class, stringTrimmerEditor);
     }
 
+    /** Supplies an empty form object to the enrollment page. */
     @GetMapping("/showRegistrationForm")
     public String showMyLoginPage(Model theModel) {
 
@@ -49,6 +52,7 @@ public class RegistrationController {
         return "register/registration-form";
     }
 
+    /** Validates a proposed identity, rejects duplicates, and saves accepted registrations. */
     @PostMapping("/processRegistrationForm")
     public String processRegistrationForm(
             @Valid @ModelAttribute("webUser") WebUser theWebUser,

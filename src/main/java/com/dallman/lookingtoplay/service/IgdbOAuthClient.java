@@ -12,6 +12,7 @@ import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 
+/** Obtains and caches the bearer credential required by provider requests. */
 @Service
 public class IgdbOAuthClient {
 
@@ -26,6 +27,7 @@ public class IgdbOAuthClient {
         this.webClient = webClient;
     }
 
+    /** Returns a still-valid credential, renewing it when absent or expired. */
     public String getAccessToken() {
         if (accessToken == null || LocalDateTime.now().isAfter(tokenExpireTime)) {
             refreshAccessToken();
@@ -60,6 +62,7 @@ public class IgdbOAuthClient {
         this.tokenExpireTime = LocalDateTime.now().plusSeconds(response.expiresIn());
     }
 
+    /** Holds the authorization server's credential and lifetime values. */
     public record TokenResponse(
             @JsonProperty("access_token") String accessToken,
             @JsonProperty("expires_in") int expiresIn,

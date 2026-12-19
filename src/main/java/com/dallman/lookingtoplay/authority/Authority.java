@@ -3,6 +3,7 @@ package com.dallman.lookingtoplay.authority;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.*;
 
+/** Associates a persisted account with a permission label used by access checks. */
 @Entity
 @Table(name="authorities")
 public class Authority {

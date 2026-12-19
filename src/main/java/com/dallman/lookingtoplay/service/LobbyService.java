@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/** Enforces the rules that govern session creation, discovery, and participation. */
 @Service
 public class LobbyService {
 
@@ -67,10 +68,11 @@ public class LobbyService {
     }
 
     @Transactional
-    public Lobby saveLobby(Lobby lobby) {
-        return lobbyRepository.save(lobby);
+    public void saveLobby(Lobby lobby) {
+        lobbyRepository.save(lobby);
     }
 
+    /** Builds a new session from validated form data after checking system compatibility and host eligibility. */
     @Transactional
     public Lobby saveNewLobby(CreateLobbyForm createLobbyForm, User owner, Game game) {
         if (createLobbyForm == null) {
@@ -108,14 +110,7 @@ public class LobbyService {
        return participationService.getLobbyFromParticipationId(participationId);
     }
 
-    /**
-     * A CreateLobbyForm is used so that no Lobby is created up front.
-     * A lobby is not created or saved at this stage to avoid incomplete Lobbies from being displayed in the list of open lobbies
-     * @param user This user is the owner of the lobby that will be created
-     * @return CreateLobbyForm - A DTO for storing the relevant lobby information
-     * @Throws ExistingLobbyException if the given user is already an owner or a member of a lobby
-     */
-
+    /** Prepares an unsaved form only when the person is free to host or join another session. */
     public CreateLobbyForm createNewLobbyForm(User user) {
         if (!lobbyRepository.findByLobbyStatusAndUserId(user.getId(), LobbyStatus.OPEN).isEmpty()) {
             throw new ExistingLobbyException("You are already in an OPEN lobby and cannot join or create another");
@@ -127,6 +122,7 @@ public class LobbyService {
 
     }
 
+    /** Admits a participant only when the session is open, has capacity, and they have no active membership elsewhere. */
     @Transactional
     public Lobby joinLobby(int lobbyId, int userId) {
         User user = userService.findById(userId);
@@ -164,6 +160,7 @@ public class LobbyService {
             return participationService.findUsersByLobbyId(lobbyId);
     }
 
+    /** Retains the membership record for history while making it inactive. */
     @Transactional
     public void removeParticipation(Lobby lobby, Optional<Participation> participation) {
         participation.get().setActive(false);

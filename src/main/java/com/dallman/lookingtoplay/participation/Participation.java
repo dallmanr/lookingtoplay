@@ -4,10 +4,10 @@ import com.dallman.lookingtoplay.lobby.Lobby;
 import com.dallman.lookingtoplay.user.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Null;
 
 import java.time.Instant;
 
+/** Records a person's role and active period within a multiplayer session. */
 @Entity
 @Table(name="participations")
 public class Participation {

@@ -8,17 +8,16 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/** Defines data lookups for supported systems and their catalogue associations. */
 public interface PlatformRepository extends JpaRepository<Platform, Integer> {
 
-    // IgdbId is our identifier to check if we have already added this game previously, and it exists in our db
     Optional<Platform> findByIgdbPlatformId(Integer id);
 
     Optional<List<Platform>> findByGamesId(Integer id);
 
     Optional<Platform> findByNameIgnoreCase(String name);
 
-    // We return a simple true or false to determine if the game already exists on the platform or not
-    // From this response, we can then decide what we want to do.
+    /** Checks whether a stored title is already linked to a given device. */
     @Query("""
         select case when count(p) > 0 then true else false end
         from Platform p
@@ -31,7 +30,7 @@ public interface PlatformRepository extends JpaRepository<Platform, Integer> {
             @Param("gameId") Integer gameId
     );
 
-    // Return the platforms a game is, on if they exist
+    /** Loads one device together with its associated titles for operations that need both sides. */
     @Query("""
         select distinct p
         from Platform p
@@ -42,6 +41,7 @@ public interface PlatformRepository extends JpaRepository<Platform, Integer> {
 
     Optional<Platform> findByNameContainingIgnoreCase(String name);
 
+    /** Finds every device currently associated with the requested catalogue entry. */
     @Query("""
     select distinct p
     from Platform p

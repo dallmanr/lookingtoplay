@@ -31,7 +31,7 @@ public class IgdbApiIntegrationTest {
         List<IgdbGame> game = igdbGamesClient.searchGameName("Rival Species");
 
         assertNotNull(game);
-        assert(game.getFirst().name().length() > 0);
+        assert(!game.getFirst().name().isEmpty());
         System.out.println("Found game: " + game.getFirst().name());
     }
 }

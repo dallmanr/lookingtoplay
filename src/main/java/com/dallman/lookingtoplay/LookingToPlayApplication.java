@@ -5,11 +5,12 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
+/** Entry point that starts the web runtime and exposes catalogue credentials to managed components. */
 @SpringBootApplication
 @EnableConfigurationProperties(IgdbApiProperties.class)
 public class LookingToPlayApplication {
 
-	public static void main(String[] args) {
+	static void main(String[] args) {
 		SpringApplication.run(LookingToPlayApplication.class, args);
 	}
 
