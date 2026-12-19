@@ -17,69 +17,10 @@
 </head>
 
 <body class="bg-light">
-<!-- Top Section (10% height) -->
-<header class="top-section">
-    <!-- Centered Search Bar -->
-    <div class="search-container">
-        <form class="d-flex" th:action="@{/games/search}" method="get">
-            <input type="text"
-                   class="form-control search-bar"
-                   placeholder="Search..."
-                   th:name="name"
-                   th:value="${searchQuery}">
-            <button type="submit" class="btn btn-primary ms-2">
-                <i class="bi bi-search"></i>
-            </button>
-        </form>
-    </div>
-    <!-- Clear search button-->
-    <div class="clear-search-button">
-        <form class="d-flex" th:action="@{/}" method="get">
-            <button type="submit" class="btn btn-primary ms-2">
-                <i class="bi bi-x"></i>
-            </button>
-        </form>
-    </div>
-
-    <!-- Profile Dropdown Button (right side) -->
-    <div class="position-relative">
-        <button class="profile-btn"
-                type="button"
-                id="profileDropdown"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                th:title="${userName ?: 'Profile'}">
-            <i class="bi bi-person-fill"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow"
-            aria-labelledby="profileDropdown">
-            <li><h6 class="dropdown-header" th:text="${session.user?.username ?: 'User Name'}">User</h6></li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-                <a class="dropdown-item" th:href="@{/profile}">
-                    <i class="bi bi-person me-2"></i>Profile
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item" th:href="@{/settings}">
-                    <i class="bi bi-gear me-2"></i>Settings
-                </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-                <a class="dropdown-item" th:href="@{/lobbies/openlobbies}">
-                    <i class="bi bi-person me-2"></i>Lobbies
-                </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-                <a class="dropdown-item text-danger" th:href="@{/logout}">
-                    <i class="bi bi-box-arrow-right me-2"></i>Logout
-                </a>
-            </li>
-        </ul>
-    </div>
+<header>
+    <div th:insert="~{fragments/header :: header}"></div>
 </header>
+
 
 <div class="container py-5">
     <div class="row justify-content-center">
@@ -135,7 +76,7 @@
 
                     <!-- URL -->
                     <div class="mb-3">
-                        <a th:href="${game.url}" th:text="${game.url}" id="url" target="_blank">Link</a>
+                        <a id="url" target="_blank" th:href="${game.url}" th:text="${game.url}">Link</a>
                     </div>
 
                     <!-- Rating -->
@@ -219,7 +160,7 @@
                             View Lobbies
                         </button>
 
-                        <form th:action="@{/lobbies/createlobby/{id} (id=${game.id})}" method="get">
+                        <form method="get" th:action="@{/lobbies/createlobby/{id} (id=${game.id})}">
                             <input
                                     name="gameid"
                                     th:value="${game.id}"
